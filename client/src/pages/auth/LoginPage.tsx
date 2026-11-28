@@ -30,7 +30,6 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -69,11 +68,6 @@ export function LoginPage() {
     } catch {
       setServerError('Network error while signing in. Please verify the backend server is running.');
     }
-  }
-
-  function fillSeedAccount(email: string, password: string) {
-    setValue('email', email, { shouldValidate: true });
-    setValue('password', password, { shouldValidate: true });
   }
 
   return (
@@ -133,31 +127,7 @@ export function LoginPage() {
         </Button>
       </form>
 
-      {import.meta.env.DEV && (
-        <div className="mt-5 pt-4 border-t border-white/[0.08]">
-          <p className="text-[11px] text-slate-500 mb-2">Development quick fill:</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => fillSeedAccount('demo@careerpilot.local', 'User@1234')}
-            >
-              Demo User
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => fillSeedAccount('admin@careerpilot.local', 'Admin@1234')}
-            >
-              Demo Admin
-            </Button>
-          </div>
-        </div>
-      )}
-
-      <p className="mt-5 text-center text-xs text-slate-400">
+      <p className="mt-6 text-center text-xs text-slate-400">
         New to CareerPilot?{' '}
         <Link to="/register" className="font-semibold text-violet-400 hover:text-violet-300 transition-colors">
           Create an account

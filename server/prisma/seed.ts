@@ -105,10 +105,8 @@ async function upsertSeedUser(input: SeedAccountInput) {
 }
 
 async function main() {
-  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@careerpilot.local';
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'Admin@1234';
-  const userEmail = process.env.SEED_USER_EMAIL || 'demo@careerpilot.local';
-  const userPassword = process.env.SEED_USER_PASSWORD || 'User@1234';
+  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@gmail.com';
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'admin1234';
 
   await upsertSeedUser({
     name: 'Platform Admin',
@@ -119,17 +117,6 @@ async function main() {
     skills: ['Operations', 'Talent Platforms'],
     preferredRoles: [],
     preferredLocations: [],
-  });
-
-  await upsertSeedUser({
-    name: 'Demo Job Seeker',
-    email: userEmail,
-    password: userPassword,
-    role: Role.USER,
-    headline: 'Full Stack Developer (React, Node.js, TypeScript)',
-    skills: ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Prisma'],
-    preferredRoles: ['Full Stack Developer', 'Frontend Developer', 'Backend Engineer'],
-    preferredLocations: ['Remote', 'Bengaluru', 'Pune'],
   });
 }
 
