@@ -59,7 +59,12 @@ export function LoginPage() {
         return;
       }
 
-      const target = from || (me.role === 'ADMIN' ? '/admin' : '/dashboard');
+      const target =
+        from && from !== '/profile' && from !== '/setup-profile'
+          ? from
+          : me.role === 'ADMIN'
+            ? '/admin'
+            : '/setup-profile';
       navigate(target, { replace: true });
     } catch {
       setServerError('Network error while signing in. Please verify the backend server is running.');

@@ -23,7 +23,7 @@ export class RemotiveJobAdapter implements JobSourceAdapter {
 
   async fetchJobs(query?: string): Promise<NormalizedJob[]> {
     const url = new URL('https://remotive.com/api/remote-jobs');
-    url.searchParams.set('limit', query?.trim() ? '30' : '60');
+    url.searchParams.set('limit', query?.trim() ? '50' : '100');
     if (query?.trim()) {
       url.searchParams.set('search', query.trim());
     }

@@ -24,6 +24,7 @@ import { notificationsRouter } from './routes/notifications.js';
 import { profileRouter } from './routes/profile.js';
 import { resumeRouter } from './routes/resume.js';
 import { syncGmailInbox } from './services/email-inbox.service.js';
+import { seedCuratedJobs } from './scripts/seed-more-jobs.js';
 
 initServerSentry();
 
@@ -111,6 +112,10 @@ const server = app.listen(env.PORT, () => {
   void startWorkers().catch((err) => {
     console.error('Failed to start pg-boss workers:', err);
   });
+
+  void seedCuratedJobs()
+    .then((r) => console.log(`[Jobs Seed] ${r.insertedOrUpdated} curated jobs populated.`))
+    .catch((err) => console.error('[Jobs Seed] Failed:', err));
 
   if (env.GMAIL_USER && env.GMAIL_APP_PASSWORD) {
     void syncGmailInbox().catch((err) => {

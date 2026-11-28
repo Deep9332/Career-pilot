@@ -13,6 +13,7 @@ import { InterviewPrepPage } from '@/pages/InterviewPrepPage';
 import { JobDetailsPage } from '@/pages/JobDetailsPage';
 import { NotificationsPage } from '@/pages/NotificationsPage';
 import { ProfilePage } from '@/pages/ProfilePage';
+import { QuickProfileSetupPage } from '@/pages/QuickProfileSetupPage';
 import { ResumeAnalyzerPage } from '@/pages/ResumeAnalyzerPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
@@ -41,6 +42,7 @@ export function App() {
             <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             <Route element={<ProtectedRoute />}>
+              <Route path="/setup-profile" element={<QuickProfileSetupPage />} />
               <Route element={<AppShell />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/profile" element={<ProfilePage />} />

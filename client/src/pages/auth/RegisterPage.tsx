@@ -53,7 +53,7 @@ export function RegisterPage() {
     }
 
     await refreshUser();
-    navigate('/dashboard', { replace: true });
+    navigate('/setup-profile', { replace: true });
   }
 
   return (

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { TagInput } from '@/components/TagInput';
@@ -113,16 +114,23 @@ export function ProfilePage() {
             Keep your skills and job preferences updated for accurate AI job matching.
           </p>
         </div>
-        <Button type="submit" disabled={mutation.isPending}>
-          {mutation.isPending ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            'Save profile'
-          )}
-        </Button>
+        <div className="flex items-center gap-2.5">
+          <Link to="/dashboard">
+            <Button type="button" variant="outline" size="sm">
+              Skip to Dashboard →
+            </Button>
+          </Link>
+          <Button type="submit" size="sm" disabled={mutation.isPending}>
+            {mutation.isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              'Save profile'
+            )}
+          </Button>
+        </div>
       </div>
 
       {savedMessage && <Alert variant="success">{savedMessage}</Alert>}
