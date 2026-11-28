@@ -1,0 +1,50 @@
+{
+  "name": "careerpilot-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:check": "tsx src/scripts/check-db.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^4.0.125",
+    "@prisma/client": "^6.6.0",
+    "@sendgrid/mail": "^8.1.6",
+    "@sentry/node": "^11.19.0",
+    "ai": "^7.0.183",
+    "better-auth": "^1.4.18",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.0.0",
+    "imapflow": "^2.12.2",
+    "mailparser": "^3.15.0",
+    "multer": "^2.5.0",
+    "pg-boss": "^12.40.0",
+    "unpdf": "^2.2.3",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/mailparser": "^3.9.0",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^22.13.10",
+    "prisma": "^6.6.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.2",
+    "vitest": "^5.1.2"
+  }
+}

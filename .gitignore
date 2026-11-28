@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+build/
+**/dist/
+**/build/
+.vite/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local private uploads & test artifacts
+server/storage/
+playwright-report/
+test-results/
+
+# OS & editor files
+.DS_Store
+Thumbs.db

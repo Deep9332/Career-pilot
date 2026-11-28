@@ -1,0 +1,301 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { TagInput } from '@/components/TagInput';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useAuth } from '@/context/AuthContext';
+import { api, getErrorMessage } from '@/lib/api';
+import type { EducationEntry, ProfileResponse } from '@/types';
+
+export function ProfilePage() {
+  const queryClient = useQueryClient();
+  const { refreshUser } = useAuth();
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => {
+      const res = await api.get<ProfileResponse>('/api/profile');
+      return res.data;
+    },
+  });
+
+  const [name, setName] = useState('');
+  const [headline, setHeadline] = useState('');
+  const [location, setLocation] = useState('');
+  const [experienceYears, setExperienceYears] = useState(0);
+  const [experienceSummary, setExperienceSummary] = useState('');
+  const [skills, setSkills] = useState<string[]>([]);
+  const [preferredRoles, setPreferredRoles] = useState<string[]>([]);
+  const [preferredLocations, setPreferredLocations] = useState<string[]>([]);
+  const [education, setEducation] = useState<EducationEntry[]>([]);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!data) return;
+    setName(data.user.name);
+    setHeadline(data.profile.headline ?? '');
+    setLocation(data.profile.location ?? '');
+    setExperienceYears(data.profile.experienceYears ?? 0);
+    setExperienceSummary(data.profile.experienceSummary ?? '');
+    setSkills(data.profile.skills ?? []);
+    setPreferredRoles(data.profile.preferredRoles ?? []);
+    setPreferredLocations(data.profile.preferredLocations ?? []);
+    setEducation(Array.isArray(data.profile.education) ? data.profile.education : []);
+  }, [data]);
+
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const res = await api.put<ProfileResponse>('/api/profile', {
+        name,
+        headline: headline.trim() || null,
+        location: location.trim() || null,
+        experienceYears: Number(experienceYears) || 0,
+        experienceSummary: experienceSummary.trim() || null,
+        skills,
+        preferredRoles,
+        preferredLocations,
+        education: education.filter(
+          (e) => e.degree.trim() && e.institution.trim() && e.year.trim()
+        ),
+      });
+      return res.data;
+    },
+    onSuccess: async (updated) => {
+      queryClient.setQueryData(['profile'], updated);
+      await refreshUser();
+      setSavedMessage('Profile changes saved.');
+    },
+  });
+
+  function addEducationRow() {
+    setEducation([...education, { degree: '', institution: '', year: '' }]);
+  }
+
+  function updateEducationRow(index: number, field: keyof EducationEntry, value: string) {
+    setEducation(
+      education.map((entry, idx) => (idx === index ? { ...entry, [field]: value } : entry))
+    );
+  }
+
+  function removeEducationRow(index: number) {
+    setEducation(education.filter((_, idx) => idx !== index));
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setSavedMessage(null);
+    mutation.mutate();
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-slate-600">
+        <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+        <span>Loading profile...</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return <Alert variant="error">{getErrorMessage(error, 'Failed to load profile.')}</Alert>;
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-900">My Profile</h1>
+          <p className="text-sm text-slate-600">
+            Keep your skills and job preferences updated for accurate AI job matching.
+          </p>
+        </div>
+        <Button type="submit" disabled={mutation.isPending}>
+          {mutation.isPending ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Saving...
+            </>
+          ) : (
+            'Save profile'
+          )}
+        </Button>
+      </div>
+
+      {savedMessage && <Alert variant="success">{savedMessage}</Alert>}
+      {mutation.isError && (
+        <Alert variant="error">{getErrorMessage(mutation.error, 'Could not update profile.')}</Alert>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Basic Information</CardTitle>
+            <CardDescription>Your identity, headline, and current location.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="name">Full name</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" value={data?.user.email ?? ''} disabled />
+            </div>
+
+            <div>
+              <Label htmlFor="headline">Professional headline</Label>
+              <Input
+                id="headline"
+                value={headline}
+                onChange={(e) => setHeadline(e.target.value)}
+                placeholder="e.g., Full Stack Developer (React, Node.js)"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="location">Current location</Label>
+                <Input
+                  id="location"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="e.g., Bengaluru, India"
+                />
+              </div>
+              <div>
+                <Label htmlFor="experienceYears">Experience (years)</Label>
+                <Input
+                  id="experienceYears"
+                  type="number"
+                  min={0}
+                  max={50}
+                  value={experienceYears}
+                  onChange={(e) => setExperienceYears(Number(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="experienceSummary">Experience summary</Label>
+              <textarea
+                id="experienceSummary"
+                rows={4}
+                value={experienceSummary}
+                onChange={(e) => setExperienceSummary(e.target.value)}
+                placeholder="Summarize your core projects, roles, and achievements..."
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Skills &amp; Job Preferences</CardTitle>
+            <CardDescription>
+              Used to filter discovered jobs and compute AI compatibility scores.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <div>
+              <Label>Skills</Label>
+              <TagInput
+                values={skills}
+                onChange={setSkills}
+                placeholder="Type a skill (e.g., TypeScript) and press Enter"
+              />
+            </div>
+
+            <div>
+              <Label>Preferred job roles</Label>
+              <TagInput
+                values={preferredRoles}
+                onChange={setPreferredRoles}
+                placeholder="e.g., Frontend Engineer"
+              />
+            </div>
+
+            <div>
+              <Label>Preferred locations</Label>
+              <TagInput
+                values={preferredLocations}
+                onChange={setPreferredLocations}
+                placeholder="e.g., Remote, Pune"
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-4">
+          <div>
+            <CardTitle>Education</CardTitle>
+            <CardDescription>Degrees, certifications, or academic background.</CardDescription>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={addEducationRow}>
+            <Plus className="h-4 w-4" />
+            Add education
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {education.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              No education entries added yet. Click &quot;Add education&quot; to include one.
+            </p>
+          ) : (
+            education.map((entry, index) => (
+              <div key={index} className="grid gap-3 sm:grid-cols-12 items-end">
+                <div className="sm:col-span-5">
+                  <Label>Degree / Program</Label>
+                  <Input
+                    value={entry.degree}
+                    onChange={(e) => updateEducationRow(index, 'degree', e.target.value)}
+                    placeholder="B.Tech in Computer Science"
+                  />
+                </div>
+                <div className="sm:col-span-4">
+                  <Label>Institution</Label>
+                  <Input
+                    value={entry.institution}
+                    onChange={(e) => updateEducationRow(index, 'institution', e.target.value)}
+                    placeholder="University name"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <Label>Year</Label>
+                  <Input
+                    value={entry.year}
+                    onChange={(e) => updateEducationRow(index, 'year', e.target.value)}
+                    placeholder="2026"
+                  />
+                </div>
+                <div className="sm:col-span-1 flex justify-end">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeEducationRow(index)}
+                    aria-label="Remove education row"
+                  >
+                    <Trash2 className="h-4 w-4 text-rose-600" />
+                  </Button>
+                </div>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
+    </form>
+  );
+}

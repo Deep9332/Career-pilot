@@ -1,0 +1,354 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SHORTLISTED
+  INTERVIEW
+  SELECTED
+  REJECTED
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum NotificationType {
+  WELCOME
+  NEW_JOB_ALERT
+  INTERVIEW_REMINDER
+  FOLLOW_UP_REMINDER
+  STATUS_UPDATE
+  PASSWORD_RESET
+}
+
+enum DeliveryStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum JobSyncStatus {
+  SUCCESS
+  FAILED
+}
+
+enum EmailImportance {
+  NORMAL
+  IMPORTANT
+}
+
+enum InboundEmailStatus {
+  AUTO_REPLIED
+  NEEDS_ADMIN_REPLY
+  ADMIN_REPLIED
+}
+
+model User {
+  id             String         @id @default(cuid())
+  name           String
+  email          String         @unique
+  emailVerified  Boolean        @default(false)
+  image          String?
+  role           Role           @default(USER)
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  sessions       Session[]
+  accounts       Account[]
+  profile        Profile?
+  resumes        Resume[]
+  savedJobs      SavedJob[]
+  jobMatches     JobMatch[]
+  applications   Application[]
+  interviews     Interview[]
+  notifications  Notification[]
+  inboundEmails  InboundEmail[]
+  triggeredSyncs JobSyncLog[]   @relation("TriggeredSyncs")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Profile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  location           String?
+  headline           String?
+  education          Json?
+  skills             String[] @default([])
+  experienceYears    Int      @default(0)
+  experienceSummary  String?  @db.Text
+  preferredRoles     String[] @default([])
+  preferredLocations String[] @default([])
+  emailAlertsEnabled Boolean  @default(true)
+  statusEmailEnabled Boolean  @default(true)
+  minMatchScore      Int      @default(60)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@map("profile")
+}
+
+model Resume {
+  id              String     @id @default(cuid())
+  userId          String
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName        String
+  storageKey      String
+  fileSizeBytes   Int
+  mimeType        String
+  extractedText   String     @db.Text
+  extractedSkills String[]   @default([])
+  strengths       String[]   @default([])
+  missingInfo     String[]   @default([])
+  suggestions     String[]   @default([])
+  isActive        Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  jobMatches      JobMatch[]
+
+  @@index([userId, isActive])
+  @@map("resume")
+}
+
+model Job {
+  id             String        @id @default(cuid())
+  externalId     String
+  source         String
+  title          String
+  company        String
+  location       String
+  workMode       String?
+  description    String        @db.Text
+  requiredSkills String[]      @default([])
+  salaryText     String?
+  applyUrl       String
+  isActive       Boolean       @default(true)
+  createdByAdmin Boolean       @default(false)
+  postedAt       DateTime?
+  fetchedAt      DateTime      @default(now())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  savedBy        SavedJob[]
+  matches        JobMatch[]
+  applications   Application[]
+
+  @@unique([source, externalId])
+  @@index([isActive, fetchedAt])
+  @@map("job")
+}
+
+model SavedJob {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, jobId])
+  @@index([userId, createdAt])
+  @@map("saved_job")
+}
+
+model JobMatch {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId           String
+  job             Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  resumeId        String?
+  resume          Resume?   @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  matchScore      Int
+  matchingSkills  String[]  @default([])
+  missingSkills   String[]  @default([])
+  suggestions     String[]  @default([])
+  learningRoadmap Json?
+  notifiedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([userId, jobId])
+  @@index([userId, matchScore])
+  @@map("job_match")
+}
+
+model Application {
+  id                 String            @id @default(cuid())
+  userId             String
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId              String?
+  job                Job?              @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  company            String
+  roleTitle          String
+  status             ApplicationStatus @default(APPLIED)
+  appliedDate        DateTime          @default(now())
+  followUpDate       DateTime?
+  followUpRemindedAt DateTime?
+  salary             String?
+  applyUrl           String?
+  notes              String?           @db.Text
+  coverLetterDraft   String?           @db.Text
+  followUpDraft      String?           @db.Text
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  interviews         Interview[]
+
+  @@index([userId, status])
+  @@index([followUpDate, followUpRemindedAt])
+  @@map("application")
+}
+
+model Interview {
+  id             String          @id @default(cuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applicationId  String?
+  application    Application?    @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  company        String
+  roleTitle      String
+  roundName      String
+  scheduledAt    DateTime
+  reminderSentAt DateTime?
+  prepQuestions  Json?
+  notes          String?         @db.Text
+  status         InterviewStatus @default(SCHEDULED)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([userId, scheduledAt])
+  @@index([scheduledAt, reminderSentAt])
+  @@map("interview")
+}
+
+model Notification {
+  id             String           @id @default(cuid())
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           NotificationType
+  subject        String
+  bodyPreview    String           @db.Text
+  jobId          String?
+  applicationId  String?
+  interviewId    String?
+  deliveryStatus DeliveryStatus   @default(QUEUED)
+  errorMessage   String?          @db.Text
+  sentAt         DateTime?
+  readAt         DateTime?
+  createdAt      DateTime         @default(now())
+
+  @@index([userId, createdAt])
+  @@index([deliveryStatus])
+  @@map("notification")
+}
+
+model JobSyncLog {
+  id            String        @id @default(cuid())
+  provider      String
+  status        JobSyncStatus
+  fetchedCount  Int           @default(0)
+  newCount      Int           @default(0)
+  errorMessage  String?       @db.Text
+  triggeredById String?
+  triggeredBy   User?         @relation("TriggeredSyncs", fields: [triggeredById], references: [id], onDelete: SetNull)
+  createdAt     DateTime      @default(now())
+
+  @@index([createdAt])
+  @@map("job_sync_log")
+}
+
+model InboundEmail {
+  id                String             @id @default(cuid())
+  externalMessageId String?            @unique
+  userId            String?
+  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  senderName       String?
+  senderEmail      String
+  recipientEmail   String
+  subject          String
+  body             String             @db.Text
+  importance       EmailImportance    @default(NORMAL)
+  importanceReason String?
+  status           InboundEmailStatus @default(NEEDS_ADMIN_REPLY)
+  replySubject     String?
+  replyBody        String?            @db.Text
+  repliedBy        String?
+  repliedAt        DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([importance])
+  @@map("inbound_email")
+}
+
+model EmailAutoReplyRule {
+  id                 String   @id @default("default")
+  autoReplyEnabled   Boolean  @default(true)
+  importanceKeywords String[] @default(["interview", "offer", "urgent", "shortlisted", "salary", "complaint", "billing", "security", "hr"])
+  updatedAt          DateTime @updatedAt
+
+  @@map("email_auto_reply_rule")
+}

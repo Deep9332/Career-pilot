@@ -1,0 +1,453 @@
+import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  FileText,
+  Lightbulb,
+  Loader2,
+  RefreshCw,
+  Sparkles,
+  ThumbsUp,
+  Trash2,
+  UploadCloud,
+} from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { api, getErrorMessage } from '@/lib/api';
+import type { ResumeItem } from '@/types';
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export function ResumeAnalyzerPage() {
+  const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [dragActive, setDragActive] = useState(false);
+  const [expandedTextId, setExpandedTextId] = useState<string | null>(null);
+  const [targetRole, setTargetRole] = useState('');
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [actionMessage, setActionMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
+  const { data: resumes = [], isLoading, error } = useQuery({
+    queryKey: ['resumes'],
+    queryFn: async () => {
+      const res = await api.get<{ resumes: ResumeItem[] }>('/api/resume');
+      return res.data.resumes;
+    },
+  });
+
+  const uploadMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await api.post<{ resume: ResumeItem }>('/api/resume/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return res.data.resume;
+    },
+    onSuccess: () => {
+      setUploadError(null);
+      setActionMessage({ type: 'success', text: 'Resume uploaded and text extracted.' });
+      void queryClient.invalidateQueries({ queryKey: ['resumes'] });
+    },
+    onError: (err) => {
+      setUploadError(getErrorMessage(err, 'Failed to upload PDF resume.'));
+    },
+  });
+
+  const analyzeMutation = useMutation({
+    mutationFn: async (resumeId: string) => {
+      const res = await api.post<{ resume: ResumeItem }>('/api/resume/analyze', {
+        resumeId,
+        targetRole: targetRole.trim() || undefined,
+      });
+      return res.data.resume;
+    },
+    onSuccess: () => {
+      setActionMessage({ type: 'success', text: 'Resume analysis completed.' });
+      void queryClient.invalidateQueries({ queryKey: ['resumes'] });
+    },
+    onError: (err) => {
+      setActionMessage({
+        type: 'error',
+        text: getErrorMessage(err, 'Unable to analyze resume.'),
+      });
+    },
+  });
+
+  const syncMutation = useMutation({
+    mutationFn: async (resumeId: string) => {
+      const res = await api.post<{ addedCount: number }>(`/api/resume/${resumeId}/sync-skills`);
+      return res.data;
+    },
+    onSuccess: (data) => {
+      setActionMessage({
+        type: 'success',
+        text:
+          data.addedCount > 0
+            ? `Synced ${data.addedCount} new skill(s) to My Profile.`
+            : 'All extracted skills are already in My Profile.',
+      });
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+    },
+    onError: (err) => {
+      setActionMessage({
+        type: 'error',
+        text: getErrorMessage(err, 'Could not sync skills to profile.'),
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await api.delete(`/api/resume/${id}`);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['resumes'] });
+    },
+  });
+
+  function handleSelectedFile(file: File | undefined) {
+    if (!file) return;
+    setUploadError(null);
+    setActionMessage(null);
+
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      setUploadError('Please select a valid PDF file (.pdf).');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError('File exceeds the 5 MB size limit.');
+      return;
+    }
+
+    uploadMutation.mutate(file);
+  }
+
+  function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+    handleSelectedFile(e.target.files?.[0]);
+    e.target.value = '';
+  }
+
+  function handleDrop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    setDragActive(false);
+    handleSelectedFile(e.dataTransfer.files?.[0]);
+  }
+
+  const activeResume = resumes.find((r) => r.isActive) ?? resumes[0] ?? null;
+  const hasAnalysis = Boolean(
+    activeResume &&
+      (activeResume.extractedSkills.length > 0 ||
+        activeResume.strengths.length > 0 ||
+        activeResume.missingInfo.length > 0 ||
+        activeResume.suggestions.length > 0)
+  );
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold text-slate-900">Resume Analyzer</h1>
+        <p className="text-sm text-slate-600">
+          Upload your PDF resume, extract skills, identify missing details, and sync skills to your
+          profile.
+        </p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Upload PDF Resume</CardTitle>
+          <CardDescription>
+            Accepted format: text-based PDF up to 5 MB. Stored privately for your account only.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {uploadError && <Alert variant="error">{uploadError}</Alert>}
+          {actionMessage && (
+            <Alert variant={actionMessage.type === 'error' ? 'error' : 'success'}>
+              {actionMessage.text}
+            </Alert>
+          )}
+
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragActive(true);
+            }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={handleDrop}
+            onClick={() => fileInputRef.current?.click()}
+            className={`rounded-xl border-2 border-dashed p-8 text-center transition-colors cursor-pointer ${
+              dragActive
+                ? 'border-[#0F766E] bg-[#E6F4F1]/60'
+                : 'border-slate-300 bg-slate-50/60 hover:border-[#0F766E]/60 hover:bg-slate-50'
+            }`}
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/pdf,.pdf"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#E6F4F1] text-[#0F766E]">
+              {uploadMutation.isPending ? (
+                <Loader2 className="h-6 w-6 animate-spin" />
+              ) : (
+                <UploadCloud className="h-6 w-6" />
+              )}
+            </div>
+            <p className="mt-3 text-sm font-medium text-slate-900">
+              {uploadMutation.isPending
+                ? 'Uploading and extracting PDF text...'
+                : 'Drop your PDF resume here, or click to browse'}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">PDF only, maximum 5 MB</p>
+          </div>
+        </CardContent>
+      </Card>
+
+      {isLoading ? (
+        <div className="flex items-center gap-2 text-sm text-slate-600">
+          <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+          <span>Loading uploaded resumes...</span>
+        </div>
+      ) : error ? (
+        <Alert variant="error">{getErrorMessage(error, 'Unable to load resumes.')}</Alert>
+      ) : resumes.length === 0 ? (
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-slate-500">
+            No resume uploaded yet. Upload your PDF above to get started.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-6">
+          {activeResume && (
+            <Card className="border-[#BFE3DC]">
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F4F1] text-[#0F766E]">
+                    <FileText className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <CardTitle className="text-base">{activeResume.fileName}</CardTitle>
+                      <Badge variant="teal">
+                        <CheckCircle2 className="h-3 w-3 mr-1" />
+                        Active
+                      </Badge>
+                    </div>
+                    <CardDescription>
+                      {formatBytes(activeResume.fileSizeBytes)} · Extracted{' '}
+                      {activeResume.extractedText.length.toLocaleString()} characters
+                    </CardDescription>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Input
+                    value={targetRole}
+                    onChange={(e) => setTargetRole(e.target.value)}
+                    placeholder="Optional target role (e.g., Backend Engineer)"
+                    className="w-64 h-9 text-xs"
+                  />
+                  <Button
+                    size="sm"
+                    disabled={analyzeMutation.isPending}
+                    onClick={() => {
+                      setActionMessage(null);
+                      analyzeMutation.mutate(activeResume.id);
+                    }}
+                  >
+                    {analyzeMutation.isPending ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Analyzing...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-4 w-4" />
+                        {hasAnalysis ? 'Re-analyze Resume' : 'Analyze Resume'}
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </CardHeader>
+            </Card>
+          )}
+
+          {activeResume && hasAnalysis && (
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between gap-3">
+                  <div>
+                    <CardTitle className="text-base">
+                      Extracted Skills ({activeResume.extractedSkills.length})
+                    </CardTitle>
+                    <CardDescription>
+                      Skills detected directly from your uploaded resume.
+                    </CardDescription>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={syncMutation.isPending}
+                    onClick={() => syncMutation.mutate(activeResume.id)}
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${syncMutation.isPending ? 'animate-spin' : ''}`}
+                    />
+                    Sync to Profile
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {activeResume.extractedSkills.length === 0 ? (
+                    <p className="text-sm text-slate-500">No distinct skills detected.</p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {activeResume.extractedSkills.map((skill) => (
+                        <Badge key={skill} variant="teal">
+                          {skill}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <ThumbsUp className="h-4 w-4 text-emerald-600" />
+                    Strengths
+                  </CardTitle>
+                  <CardDescription>What stands out in your resume.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                    {activeResume.strengths.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <AlertTriangle className="h-4 w-4 text-amber-600" />
+                    Missing Information
+                  </CardTitle>
+                  <CardDescription>Gaps or details worth adding.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                    {activeResume.missingInfo.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Lightbulb className="h-4 w-4 text-[#0F766E]" />
+                    Improvement Suggestions
+                  </CardTitle>
+                  <CardDescription>Actionable steps to strengthen your resume.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                    {activeResume.suggestions.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Uploaded Resumes ({resumes.length})</CardTitle>
+            </CardHeader>
+            <CardContent className="divide-y divide-slate-200">
+              {resumes.map((resume) => {
+                const isExpanded = expandedTextId === resume.id;
+                return (
+                  <div key={resume.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-slate-900">
+                            {resume.fileName}
+                          </span>
+                          {resume.isActive && <Badge variant="teal">Active</Badge>}
+                        </div>
+                        <p className="text-xs text-slate-500">
+                          {formatBytes(resume.fileSizeBytes)} · Uploaded{' '}
+                          {new Date(resume.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setExpandedTextId(isExpanded ? null : resume.id)
+                          }
+                        >
+                          {isExpanded ? (
+                            <>
+                              <ChevronUp className="h-4 w-4" />
+                              Hide text
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown className="h-4 w-4" />
+                              Preview text
+                            </>
+                          )}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={deleteMutation.isPending}
+                          onClick={() => deleteMutation.mutate(resume.id)}
+                          aria-label={`Delete ${resume.fileName}`}
+                        >
+                          <Trash2 className="h-4 w-4 text-rose-600" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
+                        {resume.extractedText}
+                      </pre>
+                    )}
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}
