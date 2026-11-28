@@ -1,14 +1,16 @@
 import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
-type BadgeVariant = 'neutral' | 'teal' | 'amber' | 'rose' | 'emerald';
+type BadgeVariant = 'neutral' | 'teal' | 'amber' | 'rose' | 'emerald' | 'violet' | 'blue';
 
 const badgeClasses: Record<BadgeVariant, string> = {
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
-  teal: 'bg-[#E6F4F1] text-[#0F766E] border-[#BFE3DC]',
-  amber: 'bg-amber-50 text-amber-800 border-amber-200',
-  rose: 'bg-rose-50 text-rose-700 border-rose-200',
-  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  neutral: 'bg-white/8 text-slate-300 border-white/10',
+  teal:    'bg-teal-500/15 text-teal-300 border-teal-500/25',
+  amber:   'bg-amber-500/15 text-amber-300 border-amber-500/25',
+  rose:    'bg-rose-500/15 text-rose-300 border-rose-500/25',
+  emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25',
+  violet:  'bg-violet-500/15 text-violet-300 border-violet-500/25',
+  blue:    'bg-blue-500/15 text-blue-300 border-blue-500/25',
 };
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
@@ -27,4 +29,3 @@ export function Badge({ className, variant = 'neutral', ...props }: BadgeProps) 
     />
   );
 }
-

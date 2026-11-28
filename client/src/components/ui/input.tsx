@@ -7,7 +7,11 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
       <input
         ref={ref}
         className={cn(
-          'flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500',
+          'flex h-10 w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2',
+          'text-sm text-slate-100 placeholder:text-slate-500',
+          'transition-all duration-150',
+          'focus:border-[#6C63FF]/60 focus:outline-none focus:ring-2 focus:ring-[#6C63FF]/20 focus:bg-white/8',
+          'disabled:cursor-not-allowed disabled:opacity-40',
           className
         )}
         {...props}
@@ -15,4 +19,3 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
     );
   }
 );
-

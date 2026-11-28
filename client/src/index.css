@@ -1,24 +1,105 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/* ─── Design Tokens ─────────────────────────────────────────── */
 :root {
-  --bg-canvas: #f4f6fa;
-  --surface: #ffffff;
-  --ink: #0f172a;
-  --muted: #475569;
-  --accent: #0d9488;
-  --accent-hover: #0f766e;
-  --accent-soft: #e6f7f5;
-  --border: #e5e9f2;
+  /* Canvas */
+  --bg: #0A0F1E;
+  --bg-surface: #111827;
+  --bg-card: #131C2E;
+  --bg-elevated: #1A2540;
+
+  /* Brand */
+  --brand: #6C63FF;
+  --brand-hover: #5A52E0;
+  --brand-soft: rgba(108,99,255,0.12);
+  --brand-glow: rgba(108,99,255,0.35);
+
+  /* Accent amber */
+  --amber: #F59E0B;
+  --amber-soft: rgba(245,158,11,0.12);
+
+  /* Text */
+  --ink: #F1F5F9;
+  --ink-muted: #94A3B8;
+  --ink-faint: #475569;
+
+  /* Borders */
+  --border: rgba(255,255,255,0.08);
+  --border-hover: rgba(255,255,255,0.14);
+
+  /* Status */
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --info: #3B82F6;
+}
+
+/* ─── Base ───────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-  background-color: var(--bg-canvas);
+  background-color: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* ─── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+/* ─── Utilities ──────────────────────────────────────────────── */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #6C63FF 0%, #A78BFA 50%, #F472B6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
+
+/* Glow effects */
+.glow-brand {
+  box-shadow: 0 0 24px var(--brand-glow);
+}
+
+/* Glass card */
+.glass {
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.07);
+}
+
+/* Shimmer animation */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Fade in up */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeInUp { animation: fadeInUp 0.4s ease both; }
+
+/* Pulse glow */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 8px var(--brand-glow); }
+  50% { box-shadow: 0 0 24px var(--brand-glow), 0 0 48px rgba(108,99,255,0.15); }
+}
+.animate-pulse-glow { animation: pulseGlow 2.5s ease-in-out infinite; }

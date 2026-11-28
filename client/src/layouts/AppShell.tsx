@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   User,
   X,
+  Zap,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,35 +24,35 @@ import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
 
 const userNavItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/profile', label: 'My Profile', icon: User },
-  { to: '/resume-analyzer', label: 'Resume Analyzer', icon: FileText },
-  { to: '/jobs', label: 'Find Jobs', icon: Search },
-  { to: '/applications', label: 'My Applications', icon: Briefcase },
-  { to: '/interview-prep', label: 'Interview Prep', icon: MessageSquareCode },
-  { to: '/inbox', label: 'Email Inbox', icon: Inbox },
-  { to: '/notifications', label: 'Notifications', icon: Bell },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/dashboard',       label: 'Dashboard',        icon: LayoutDashboard },
+  { to: '/profile',         label: 'My Profile',        icon: User },
+  { to: '/resume-analyzer', label: 'Resume Analyzer',   icon: FileText },
+  { to: '/jobs',            label: 'Find Jobs',          icon: Search },
+  { to: '/applications',    label: 'My Applications',   icon: Briefcase },
+  { to: '/interview-prep',  label: 'Interview Prep',    icon: MessageSquareCode },
+  { to: '/inbox',           label: 'Email Inbox',       icon: Inbox },
+  { to: '/notifications',   label: 'Notifications',     icon: Bell },
+  { to: '/settings',        label: 'Settings',          icon: Settings },
 ];
 
 const adminNavItems = [
-  { to: '/admin', label: 'Admin Panel', icon: ShieldCheck },
-  { to: '/admin?tab=emails', label: 'Email Desk', icon: Mail },
-  { to: '/notifications', label: 'Notifications', icon: Bell },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/admin',           label: 'Admin Panel',       icon: ShieldCheck },
+  { to: '/admin?tab=emails',label: 'Email Desk',        icon: Mail },
+  { to: '/notifications',   label: 'Notifications',     icon: Bell },
+  { to: '/settings',        label: 'Settings',          icon: Settings },
 ];
 
 const routeTitles: Record<string, string> = {
-  '/dashboard': 'Dashboard',
-  '/profile': 'My Profile',
+  '/dashboard':       'Dashboard',
+  '/profile':         'My Profile',
   '/resume-analyzer': 'Resume Analyzer',
-  '/jobs': 'Find Jobs',
-  '/applications': 'My Applications',
-  '/interview-prep': 'Interview Preparation',
-  '/inbox': 'Email Inbox',
-  '/notifications': 'Notifications',
-  '/settings': 'Settings',
-  '/admin': 'Platform Admin',
+  '/jobs':            'Find Jobs',
+  '/applications':    'My Applications',
+  '/interview-prep':  'Interview Preparation',
+  '/inbox':           'Email Inbox',
+  '/notifications':   'Notifications',
+  '/settings':        'Settings',
+  '/admin':           'Platform Admin',
 };
 
 export function AppShell() {
@@ -74,23 +75,27 @@ export function AppShell() {
   }
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-[#090F1E] text-slate-200">
+    <div className="flex h-full flex-col justify-between" style={{ background: 'linear-gradient(180deg,#0D1326 0%,#0A0F1E 100%)' }}>
+      {/* Logo */}
       <div>
-        <div className="flex items-center justify-between px-5 h-16 border-b border-white/10">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0D9488] text-white shadow-xs">
-              <Compass className="h-4 w-4" />
+        <div className="flex items-center justify-between px-5 h-16 border-b border-white/[0.07]">
+          <div className="flex items-center gap-3">
+            <span
+              className="flex h-9 w-9 items-center justify-center rounded-xl"
+              style={{ background: 'linear-gradient(135deg,#6C63FF,#A78BFA)', boxShadow: '0 4px 14px rgba(108,99,255,0.4)' }}
+            >
+              <Compass className="h-4.5 w-4.5 text-white" />
             </span>
             <div className="leading-tight">
               <span className="font-semibold text-white tracking-tight block text-sm">CareerPilot</span>
-              <span className="text-[10px] text-slate-400">
-                {isAdmin ? 'Admin Console' : 'Career Workspace'}
+              <span className="text-[10px] text-slate-500">
+                {isAdmin ? 'Admin Console' : 'AI Workspace'}
               </span>
             </div>
           </div>
           <button
             type="button"
-            className="lg:hidden rounded-md p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+            className="lg:hidden rounded-lg p-1.5 text-slate-500 hover:bg-white/8 hover:text-white transition-colors"
             onClick={() => setMobileOpen(false)}
             aria-label="Close navigation"
           >
@@ -98,80 +103,70 @@ export function AppShell() {
           </button>
         </div>
 
-        <nav className="p-3 space-y-1">
-          {isAdmin ? (
-            <>
-              <p className="px-3 pb-1 pt-2 text-[11px] font-medium text-slate-400">
-                Administration
-              </p>
-              {adminNavItems.map((item) => {
-                const Icon = item.icon;
-                const activeMatch = item.to.includes('?tab=emails')
-                  ? location.pathname === '/admin' && location.search.includes('tab=emails')
-                  : item.to === '/admin'
-                    ? location.pathname === '/admin' && !location.search.includes('tab=emails')
-                    : location.pathname === item.to;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(
-                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                      activeMatch
-                        ? 'bg-[#0F766E] text-white shadow-xs'
-                        : 'text-slate-300 hover:bg-white/8 hover:text-white'
-                    )}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </NavLink>
-                );
-              })}
-            </>
-          ) : (
-            <>
-              <p className="px-3 pb-1 pt-2 text-[11px] font-medium text-slate-400">Workspace</p>
-              {userNavItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMobileOpen(false)}
-                    className={({ isActive }) =>
-                      cn(
-                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                        isActive
-                          ? 'bg-[#0F766E] text-white shadow-xs'
-                          : 'text-slate-300 hover:bg-white/8 hover:text-white'
-                      )
-                    }
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </NavLink>
-                );
-              })}
-            </>
-          )}
+        {/* AI Pro badge */}
+        <div className="mx-4 mt-4 mb-2">
+          <div
+            className="flex items-center gap-2 rounded-xl px-3 py-2.5"
+            style={{ background: 'linear-gradient(135deg,rgba(108,99,255,0.18),rgba(167,139,250,0.08))', border: '1px solid rgba(108,99,255,0.25)' }}
+          >
+            <Zap className="h-3.5 w-3.5 text-violet-400" />
+            <span className="text-xs font-medium text-violet-300">AI-Powered Platform</span>
+          </div>
+        </div>
+
+        {/* Nav items */}
+        <nav className="px-3 pb-3 space-y-0.5">
+          <p className="px-3 pb-1.5 pt-3 text-[10px] font-semibold text-slate-600 uppercase tracking-widest">
+            {isAdmin ? 'Administration' : 'Workspace'}
+          </p>
+          {(isAdmin ? adminNavItems : userNavItems).map((item) => {
+            const Icon = item.icon;
+            const activeMatch = item.to.includes('?tab=emails')
+              ? location.pathname === '/admin' && location.search.includes('tab=emails')
+              : item.to === '/admin'
+                ? location.pathname === '/admin' && !location.search.includes('tab=emails')
+                : location.pathname === item.to;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
+                  activeMatch
+                    ? 'bg-[#6C63FF]/20 text-white border border-[#6C63FF]/30 shadow-[0_0_12px_rgba(108,99,255,0.15)]'
+                    : 'text-slate-400 hover:bg-white/6 hover:text-slate-200 border border-transparent'
+                )}
+              >
+                <Icon className={cn('h-4 w-4 shrink-0', activeMatch ? 'text-violet-400' : 'text-slate-500')} />
+                <span>{item.label}</span>
+                {activeMatch && (
+                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-violet-400 shadow-[0_0_6px_rgba(167,139,250,0.8)]" />
+                )}
+              </NavLink>
+            );
+          })}
         </nav>
       </div>
 
-      <div className="p-3 border-t border-white/10">
-        <div className="mb-3 flex items-center gap-2.5 rounded-lg bg-white/5 px-2.5 py-2">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0F766E] text-xs font-semibold text-white">
+      {/* User profile bottom */}
+      <div className="p-3 border-t border-white/[0.07]">
+        <div className="mb-3 flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/4 px-3 py-2.5">
+          <span
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+            style={{ background: 'linear-gradient(135deg,#6C63FF,#A78BFA)' }}
+          >
             {initials}
           </span>
           <div className="min-w-0">
             <p className="text-sm font-medium text-white truncate">{user?.name}</p>
-            <p className="text-xs text-slate-400 truncate">{user?.email}</p>
+            <p className="text-xs text-slate-500 truncate">{user?.email}</p>
           </div>
         </div>
         <Button
           variant="outline"
           size="sm"
-          className="w-full border-white/15 bg-transparent text-slate-200 hover:bg-white/10 hover:text-white"
+          className="w-full"
           onClick={handleSignOut}
         >
           <LogOut className="h-4 w-4" />
@@ -182,44 +177,58 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F4F6FA] flex">
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200/80 bg-[#090F1E]">
-        <div className="sticky top-0 h-screen">{navContent}</div>
+    <div className="min-h-screen flex" style={{ background: '#0A0F1E' }}>
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:block w-64 shrink-0 border-r border-white/[0.06]">
+        <div className="sticky top-0 h-screen overflow-y-auto">{navContent}</div>
       </aside>
 
+      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-64 max-w-full bg-[#090F1E] h-full shadow-xl">
+          <aside className="relative z-10 w-64 max-w-full h-full shadow-2xl">
             {navContent}
           </aside>
         </div>
       )}
 
+      {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-16 border-b border-slate-200/80 bg-white/85 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        {/* Topbar */}
+        <header className="sticky top-0 z-30 h-16 border-b border-white/[0.06] bg-[#0A0F1E]/90 backdrop-blur-xl px-4 sm:px-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
             <button
               type="button"
-              className="lg:hidden rounded-md p-2 text-slate-600 hover:bg-slate-100"
+              className="lg:hidden rounded-xl p-2 text-slate-500 hover:bg-white/8 hover:text-white transition-colors"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h2 className="text-sm font-semibold text-slate-900">{pageTitle}</h2>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-100">{pageTitle}</h2>
+              <p className="text-xs text-slate-600 hidden sm:block">CareerPilot AI Platform</p>
+            </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <Badge variant={isAdmin ? 'teal' : 'neutral'}>{user?.role}</Badge>
+            <Badge variant={isAdmin ? 'violet' : 'neutral'}>{user?.role}</Badge>
+            <div
+              className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white"
+              style={{ background: 'linear-gradient(135deg,#6C63FF,#A78BFA)' }}
+            >
+              {initials}
+            </div>
           </div>
         </header>
 
+        {/* Page content */}
         <main className="flex-1 p-4 sm:p-8">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-6xl animate-fadeInUp">
             <Outlet />
           </div>
         </main>

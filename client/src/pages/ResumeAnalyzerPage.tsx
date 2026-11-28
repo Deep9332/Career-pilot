@@ -160,8 +160,8 @@ export function ResumeAnalyzerPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Resume Analyzer</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-2xl font-bold tracking-tight text-white">Resume Analyzer</h1>
+        <p className="text-sm text-slate-400">
           Upload your PDF resume, extract skills, identify missing details, and sync skills to your
           profile.
         </p>
@@ -190,10 +190,10 @@ export function ResumeAnalyzerPage() {
             onDragLeave={() => setDragActive(false)}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`rounded-xl border-2 border-dashed p-8 text-center transition-colors cursor-pointer ${
+            className={`rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-200 cursor-pointer ${
               dragActive
-                ? 'border-[#0F766E] bg-[#E6F4F1]/60'
-                : 'border-slate-300 bg-slate-50/60 hover:border-[#0F766E]/60 hover:bg-slate-50'
+                ? 'border-[#6C63FF] bg-[#6C63FF]/10'
+                : 'border-white/12 bg-white/[0.02] hover:border-[#6C63FF]/50 hover:bg-white/[0.04]'
             }`}
           >
             <input
@@ -203,49 +203,49 @@ export function ResumeAnalyzerPage() {
               onChange={handleFileChange}
               className="hidden"
             />
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#E6F4F1] text-[#0F766E]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-400 shadow-[0_0_16px_rgba(108,99,255,0.2)]">
               {uploadMutation.isPending ? (
                 <Loader2 className="h-6 w-6 animate-spin" />
               ) : (
                 <UploadCloud className="h-6 w-6" />
               )}
             </div>
-            <p className="mt-3 text-sm font-medium text-slate-900">
+            <p className="mt-3 text-sm font-semibold text-white">
               {uploadMutation.isPending
                 ? 'Uploading and extracting PDF text...'
                 : 'Drop your PDF resume here, or click to browse'}
             </p>
-            <p className="mt-1 text-xs text-slate-500">PDF only, maximum 5 MB</p>
+            <p className="mt-1 text-xs text-slate-400">PDF only, maximum 5 MB</p>
           </div>
         </CardContent>
       </Card>
 
       {isLoading ? (
-        <div className="flex items-center gap-2 text-sm text-slate-600">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+        <div className="flex items-center justify-center py-16 gap-3 text-sm text-slate-400">
+          <Loader2 className="h-5 w-5 animate-spin text-violet-400" />
           <span>Loading uploaded resumes...</span>
         </div>
       ) : error ? (
         <Alert variant="error">{getErrorMessage(error, 'Unable to load resumes.')}</Alert>
       ) : resumes.length === 0 ? (
         <Card>
-          <CardContent className="py-10 text-center text-sm text-slate-500">
+          <CardContent className="py-12 text-center text-sm text-slate-400">
             No resume uploaded yet. Upload your PDF above to get started.
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-6">
           {activeResume && (
-            <Card className="border-[#BFE3DC]">
+            <Card className="border-violet-500/30 shadow-[0_4px_24px_rgba(108,99,255,0.12)]">
               <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F4F1] text-[#0F766E]">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
                     <FileText className="h-5 w-5" />
                   </span>
                   <div>
                     <div className="flex items-center gap-2">
-                      <CardTitle className="text-base">{activeResume.fileName}</CardTitle>
-                      <Badge variant="teal">
+                      <CardTitle className="text-base text-white">{activeResume.fileName}</CardTitle>
+                      <Badge variant="violet">
                         <CheckCircle2 className="h-3 w-3 mr-1" />
                         Active
                       </Badge>
@@ -280,7 +280,7 @@ export function ResumeAnalyzerPage() {
                     ) : (
                       <>
                         <Sparkles className="h-4 w-4" />
-                        {hasAnalysis ? 'Re-analyze Resume' : 'Analyze Resume'}
+                        {hasAnalysis ? 'Re-analyze' : 'Analyze Resume'}
                       </>
                     )}
                   </Button>
@@ -315,11 +315,11 @@ export function ResumeAnalyzerPage() {
                 </CardHeader>
                 <CardContent>
                   {activeResume.extractedSkills.length === 0 ? (
-                    <p className="text-sm text-slate-500">No distinct skills detected.</p>
+                    <p className="text-sm text-slate-400">No distinct skills detected.</p>
                   ) : (
                     <div className="flex flex-wrap gap-2">
                       {activeResume.extractedSkills.map((skill) => (
-                        <Badge key={skill} variant="teal">
+                        <Badge key={skill} variant="violet">
                           {skill}
                         </Badge>
                       ))}
@@ -331,13 +331,13 @@ export function ResumeAnalyzerPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <ThumbsUp className="h-4 w-4 text-emerald-600" />
+                    <ThumbsUp className="h-4 w-4 text-emerald-400" />
                     Strengths
                   </CardTitle>
                   <CardDescription>What stands out in your resume.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                  <ul className="space-y-2 text-sm text-slate-300 list-disc pl-5">
                     {activeResume.strengths.map((item, idx) => (
                       <li key={idx}>{item}</li>
                     ))}
@@ -348,13 +348,13 @@ export function ResumeAnalyzerPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <AlertTriangle className="h-4 w-4 text-amber-600" />
+                    <AlertTriangle className="h-4 w-4 text-amber-400" />
                     Missing Information
                   </CardTitle>
                   <CardDescription>Gaps or details worth adding.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                  <ul className="space-y-2 text-sm text-slate-300 list-disc pl-5">
                     {activeResume.missingInfo.map((item, idx) => (
                       <li key={idx}>{item}</li>
                     ))}
@@ -365,13 +365,13 @@ export function ResumeAnalyzerPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <Lightbulb className="h-4 w-4 text-[#0F766E]" />
+                    <Lightbulb className="h-4 w-4 text-violet-400" />
                     Improvement Suggestions
                   </CardTitle>
                   <CardDescription>Actionable steps to strengthen your resume.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                  <ul className="space-y-2 text-sm text-slate-300 list-disc pl-5">
                     {activeResume.suggestions.map((item, idx) => (
                       <li key={idx}>{item}</li>
                     ))}
@@ -385,7 +385,7 @@ export function ResumeAnalyzerPage() {
             <CardHeader>
               <CardTitle className="text-base">Uploaded Resumes ({resumes.length})</CardTitle>
             </CardHeader>
-            <CardContent className="divide-y divide-slate-200">
+            <CardContent className="divide-y divide-white/[0.06]">
               {resumes.map((resume) => {
                 const isExpanded = expandedTextId === resume.id;
                 return (
@@ -393,12 +393,12 @@ export function ResumeAnalyzerPage() {
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-slate-900">
+                          <span className="text-sm font-semibold text-white">
                             {resume.fileName}
                           </span>
-                          {resume.isActive && <Badge variant="teal">Active</Badge>}
+                          {resume.isActive && <Badge variant="violet">Active</Badge>}
                         </div>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-400">
                           {formatBytes(resume.fileSizeBytes)} · Uploaded{' '}
                           {new Date(resume.createdAt).toLocaleString()}
                         </p>
@@ -431,13 +431,13 @@ export function ResumeAnalyzerPage() {
                           onClick={() => deleteMutation.mutate(resume.id)}
                           aria-label={`Delete ${resume.fileName}`}
                         >
-                          <Trash2 className="h-4 w-4 text-rose-600" />
+                          <Trash2 className="h-4 w-4 text-rose-400" />
                         </Button>
                       </div>
                     </div>
 
                     {isExpanded && (
-                      <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
+                      <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-black/40 p-3.5 text-xs text-slate-300 font-mono">
                         {resume.extractedText}
                       </pre>
                     )}
