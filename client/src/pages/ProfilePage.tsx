@@ -108,8 +108,8 @@ export function ProfilePage() {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">My Profile</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-2xl font-bold tracking-tight text-white">My Profile</h1>
+          <p className="text-sm text-slate-400">
             Keep your skills and job preferences updated for accurate AI job matching.
           </p>
         </div>
@@ -193,7 +193,7 @@ export function ProfilePage() {
                 value={experienceSummary}
                 onChange={(e) => setExperienceSummary(e.target.value)}
                 placeholder="Summarize your core projects, roles, and achievements..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
+                className="w-full rounded-xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
               />
             </div>
           </CardContent>

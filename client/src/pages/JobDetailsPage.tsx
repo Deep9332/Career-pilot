@@ -86,7 +86,7 @@ export function JobDetailsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-slate-600">
+      <div className="flex items-center gap-2 text-sm text-slate-400">
         <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
         <span>Loading job details...</span>
       </div>
@@ -223,7 +223,7 @@ export function JobDetailsPage() {
 
         <CardContent className="space-y-5">
           {!match ? (
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-400">
               Click &quot;Compute Match Score&quot; to see matching skills, skill gaps, and
               tailored preparation tips for this role.
             </p>
@@ -232,7 +232,7 @@ export function JobDetailsPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium text-slate-700">Estimated Match Score</span>
-                  <span className="text-lg font-bold text-slate-900">{match.matchScore}%</span>
+                  <span className="text-lg font-bold text-white">{match.matchScore}%</span>
                 </div>
                 <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
@@ -285,7 +285,7 @@ export function JobDetailsPage() {
               </div>
 
               <div>
-                <h3 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 mb-2">
+                <h3 className="flex items-center gap-1.5 text-sm font-semibold text-white mb-2">
                   <Lightbulb className="h-4 w-4 text-[#0F766E]" />
                   Suggestions
                 </h3>
@@ -344,13 +344,13 @@ export function JobDetailsPage() {
                 {roadmap.days.map((item) => (
                   <div
                     key={item.day}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2"
+                    className="rounded-xl border border-white/[0.08] bg-white/[0.03]/70 p-4 space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <Badge variant="teal">Day {item.day}</Badge>
                     </div>
-                    <h4 className="text-sm font-semibold text-slate-900">{item.focusTopic}</h4>
-                    <ul className="list-disc pl-4 space-y-1 text-xs text-slate-600">
+                    <h4 className="text-sm font-semibold text-white">{item.focusTopic}</h4>
+                    <ul className="list-disc pl-4 space-y-1 text-xs text-slate-400">
                       {item.tasks.map((task, i) => (
                         <li key={i}>{task}</li>
                       ))}

@@ -261,8 +261,8 @@ export function ApplicationsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">My Applications</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-2xl font-semibold text-white">My Applications</h1>
+          <p className="text-sm text-slate-400">
             Track job applications, follow-up dates, and draft tailored cover letters or follow-ups.
           </p>
         </div>
@@ -340,7 +340,7 @@ export function ApplicationsPage() {
       </Card>
 
       {isLoading ? (
-        <div className="flex items-center gap-2 text-sm text-slate-600">
+        <div className="flex items-center gap-2 text-sm text-slate-400">
           <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
           <span>Loading applications...</span>
         </div>
@@ -356,7 +356,7 @@ export function ApplicationsPage() {
         <Card>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+              <thead className="border-b border-white/[0.08] bg-white/[0.02] text-xs font-semibold text-slate-400">
                 <tr>
                   <th className="px-4 py-3">Role &amp; Company</th>
                   <th className="px-4 py-3">Status</th>
@@ -365,12 +365,12 @@ export function ApplicationsPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-white/[0.06]">
                 {applications.map((app) => (
-                  <tr key={app.id} className="hover:bg-slate-50/70">
+                  <tr key={app.id} className="hover:bg-white/[0.02] transition-colors">
                     <td className="px-4 py-3.5">
-                      <p className="font-medium text-slate-900">{app.roleTitle}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="font-semibold text-white">{app.roleTitle}</p>
+                      <p className="text-xs text-slate-400">
                         {app.company}
                         {app.salary ? ` · ${app.salary}` : ''}
                       </p>
@@ -384,7 +384,7 @@ export function ApplicationsPage() {
                             status: e.target.value as ApplicationStatus,
                           })
                         }
-                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 focus:border-[#0F766E] focus:outline-none"
+                        className="rounded-lg border border-white/[0.12] bg-[#162035] px-2.5 py-1 text-xs font-medium text-slate-200 focus:border-violet-500 focus:outline-none"
                       >
                         {STATUSES.map((s) => (
                           <option key={s} value={s}>
@@ -393,21 +393,21 @@ export function ApplicationsPage() {
                         ))}
                       </select>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-600">
+                    <td className="px-4 py-3.5 text-xs text-slate-400">
                       {new Date(app.appliedDate).toLocaleDateString()}
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-600">
+                    <td className="px-4 py-3.5 text-xs text-slate-400">
                       {app.followUpDate ? new Date(app.followUpDate).toLocaleDateString() : '—'}
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <Button
-                          variant="outline"
+                          variant="secondary"
                           size="sm"
                           onClick={() => openPolishModal(app)}
                           title="Draft / Polish Cover Letter or Follow-Up Email"
                         >
-                          <Mail className="h-3.5 w-3.5" />
+                          <Mail className="h-3.5 w-3.5 text-violet-400" />
                           Email Polish
                         </Button>
                         {app.applyUrl && (
@@ -423,7 +423,7 @@ export function ApplicationsPage() {
                           onClick={() => deleteMutation.mutate(app.id)}
                           aria-label="Delete application"
                         >
-                          <Trash2 className="h-4 w-4 text-rose-600" />
+                          <Trash2 className="h-4 w-4 text-rose-400 hover:text-rose-300" />
                         </Button>
                       </div>
                     </td>
@@ -440,18 +440,18 @@ export function ApplicationsPage() {
             return (
               <div
                 key={colStatus}
-                className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-3"
+                className="rounded-2xl border border-white/[0.08] bg-[#111827] p-3.5 space-y-3"
               >
                 <div className="flex items-center justify-between px-1">
                   <Badge variant={statusBadgeVariant[colStatus]}>{statusLabel[colStatus]}</Badge>
-                  <span className="text-xs font-medium text-slate-500">{colItems.length}</span>
+                  <span className="text-xs font-semibold text-slate-400">{colItems.length}</span>
                 </div>
                 <div className="space-y-2.5">
                   {colItems.map((app) => (
-                    <Card key={app.id} className="p-3 space-y-2">
+                    <Card key={app.id} className="p-3.5 space-y-2 bg-[#162035] border-white/[0.08]">
                       <div>
-                        <p className="text-sm font-medium text-slate-900">{app.roleTitle}</p>
-                        <p className="text-xs text-slate-500">{app.company}</p>
+                        <p className="text-sm font-semibold text-white">{app.roleTitle}</p>
+                        <p className="text-xs text-slate-400">{app.company}</p>
                       </div>
                       <select
                         value={app.status}
@@ -461,7 +461,7 @@ export function ApplicationsPage() {
                             status: e.target.value as ApplicationStatus,
                           })
                         }
-                        className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-xs"
+                        className="w-full rounded-lg border border-white/[0.12] bg-[#0E1526] px-2 py-1 text-xs text-slate-200"
                       >
                         {STATUSES.map((s) => (
                           <option key={s} value={s}>
@@ -521,7 +521,7 @@ export function ApplicationsPage() {
                       id="status"
                       value={status}
                       onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
-                      className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                      className="flex h-10 w-full rounded-xl border border-white/[0.12] bg-[#162035] px-3 text-sm text-white"
                     >
                       {STATUSES.map((s) => (
                         <option key={s} value={s}>
@@ -626,7 +626,7 @@ export function ApplicationsPage() {
                           : polishTarget.followUpDraft ?? ''
                       );
                     }}
-                    className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                    className="flex h-10 w-full rounded-xl border border-white/[0.12] bg-[#162035] px-3 text-sm text-white"
                   >
                     <option value="cover_letter">Cover Letter</option>
                     <option value="follow_up">Follow-Up Email</option>
@@ -641,7 +641,7 @@ export function ApplicationsPage() {
                         e.target.value as 'professional' | 'concise' | 'enthusiastic'
                       )
                     }
-                    className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                    className="flex h-10 w-full rounded-xl border border-white/[0.12] bg-[#162035] px-3 text-sm text-white"
                   >
                     <option value="professional">Professional</option>
                     <option value="concise">Concise</option>
@@ -657,7 +657,7 @@ export function ApplicationsPage() {
                   value={existingDraft}
                   onChange={(e) => setExistingDraft(e.target.value)}
                   placeholder="Leave blank to generate a fresh tailored draft, or paste your rough draft to polish..."
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-white/[0.12] bg-[#0E1526] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
                 />
               </div>
 
@@ -681,17 +681,17 @@ export function ApplicationsPage() {
               </Button>
 
               {polishResult && (
-                <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="space-y-3 rounded-2xl border border-violet-500/30 bg-violet-950/20 p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-slate-700">
+                    <p className="text-xs font-semibold text-violet-300">
                       Subject: {polishResult.subject}
                     </p>
-                    <Button variant="outline" size="sm" onClick={copyDraft}>
+                    <Button variant="secondary" size="sm" onClick={copyDraft}>
                       <Copy className="h-3.5 w-3.5" />
                       Copy
                     </Button>
                   </div>
-                  <p className="whitespace-pre-line text-sm text-slate-800">{polishResult.body}</p>
+                  <p className="whitespace-pre-line text-sm text-slate-200 leading-relaxed">{polishResult.body}</p>
                 </div>
               )}
             </CardContent>

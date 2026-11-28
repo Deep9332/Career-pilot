@@ -100,7 +100,7 @@ export function SettingsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-slate-600">
+      <div className="flex items-center gap-2 text-sm text-slate-400">
         <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
         <span>Loading settings...</span>
       </div>
@@ -110,8 +110,8 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Settings</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-2xl font-semibold text-white">Settings</h1>
+        <p className="text-sm text-slate-400">
           Control automated email alerts, match thresholds, and account security.
         </p>
       </div>
@@ -135,7 +135,7 @@ export function SettingsPage() {
 
               <label className="flex items-start justify-between gap-4 cursor-pointer">
                 <div>
-                  <span className="block text-sm font-medium text-slate-900">
+                  <span className="block text-sm font-medium text-white">
                     New matching job alerts
                   </span>
                   <span className="block text-xs text-slate-500">
@@ -152,7 +152,7 @@ export function SettingsPage() {
 
               <label className="flex items-start justify-between gap-4 cursor-pointer">
                 <div>
-                  <span className="block text-sm font-medium text-slate-900">
+                  <span className="block text-sm font-medium text-white">
                     Application status updates
                   </span>
                   <span className="block text-xs text-slate-500">

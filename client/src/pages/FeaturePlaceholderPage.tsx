@@ -14,8 +14,8 @@ export function FeaturePlaceholderPage({
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-        <p className="text-sm text-slate-600">{description}</p>
+        <h1 className="text-2xl font-semibold text-white">{title}</h1>
+        <p className="text-sm text-slate-400">{description}</p>
       </div>
       <Card>
         <CardHeader>
@@ -24,7 +24,7 @@ export function FeaturePlaceholderPage({
             This workspace route is wired inside the AppShell and will be implemented in {stepLabel}.
           </CardDescription>
         </CardHeader>
-        <CardContent className="text-sm text-slate-600">
+        <CardContent className="text-sm text-slate-400">
           Use My Profile and Settings right now to manage your skills, job preferences, and alert
           rules.
         </CardContent>

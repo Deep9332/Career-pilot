@@ -4,6 +4,7 @@ import {
   Calendar,
   Eye,
   EyeOff,
+  Lightbulb,
   Loader2,
   MessageSquareCode,
   Plus,
@@ -26,8 +27,8 @@ import type {
   PrepQuestionItem,
 } from '@/types';
 
-const statusBadgeVariant: Record<InterviewStatus, 'teal' | 'emerald' | 'rose'> = {
-  SCHEDULED: 'teal',
+const statusBadgeVariant: Record<InterviewStatus, 'violet' | 'emerald' | 'rose'> = {
+  SCHEDULED: 'violet',
   COMPLETED: 'emerald',
   CANCELLED: 'rose',
 };
@@ -35,11 +36,16 @@ const statusBadgeVariant: Record<InterviewStatus, 'teal' | 'emerald' | 'rose'> =
 export function InterviewPrepPage() {
   const queryClient = useQueryClient();
 
-  // Schedule interview form
+  // Schedule interview form state with smart defaults
   const [company, setCompany] = useState('');
   const [roleTitle, setRoleTitle] = useState('');
   const [roundName, setRoundName] = useState('Technical Round 1');
-  const [scheduledAt, setScheduledAt] = useState('');
+  const [scheduleDate, setScheduleDate] = useState(() => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return tomorrow.toISOString().slice(0, 10);
+  });
+  const [scheduleTime, setScheduleTime] = useState('10:00');
   const [notes, setNotes] = useState('');
   const [scheduleError, setScheduleError] = useState<string | null>(null);
 
@@ -69,11 +75,16 @@ export function InterviewPrepPage() {
 
   const createMutation = useMutation({
     mutationFn: async () => {
+      const combinedDateTime = `${scheduleDate}T${scheduleTime || '10:00'}:00`;
+      const dateObj = new Date(combinedDateTime);
+      if (isNaN(dateObj.getTime())) {
+        throw new Error('Please enter a valid date and time.');
+      }
       const res = await api.post<{ interview: InterviewItem }>('/api/interviews', {
         company,
         roleTitle,
         roundName,
-        scheduledAt: new Date(scheduledAt).toISOString(),
+        scheduledAt: dateObj.toISOString(),
         notes: notes.trim() || null,
       });
       return res.data.interview;
@@ -90,7 +101,7 @@ export function InterviewPrepPage() {
       void queryClient.invalidateQueries({ queryKey: ['interviews'] });
     },
     onError: (err) => {
-      setScheduleError(getErrorMessage(err, 'Could not schedule interview.'));
+      setScheduleError(getErrorMessage(err, 'Failed to schedule interview.'));
     },
   });
 
@@ -163,8 +174,8 @@ export function InterviewPrepPage() {
   function handleScheduleSubmit(e: FormEvent) {
     e.preventDefault();
     setScheduleError(null);
-    if (!scheduledAt) {
-      setScheduleError('Please choose a date and time.');
+    if (!scheduleDate) {
+      setScheduleError('Please choose an interview date.');
       return;
     }
     createMutation.mutate();
@@ -180,29 +191,31 @@ export function InterviewPrepPage() {
     }
   }
 
-  const currentQuestions: PrepQuestionItem[] = !prepData
-    ? []
-    : activeTab === 'hr'
-      ? prepData.hrQuestions
+  const currentQuestions: PrepQuestionItem[] =
+    prepData === null
+      ? []
       : activeTab === 'technical'
         ? prepData.technicalQuestions
-        : prepData.roleQuestions;
+        : activeTab === 'hr'
+          ? prepData.hrQuestions
+          : prepData.roleQuestions;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Interview Preparation</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-2xl font-bold tracking-tight text-white">Interview Preparation</h1>
+        <p className="text-sm text-slate-400">
           Schedule interviews, generate HR &amp; technical questions, and get instant feedback on
           your practice answers.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
+        {/* Schedule Interview Form */}
         <Card className="lg:col-span-5">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Calendar className="h-4 w-4 text-[#0F766E]" />
+            <CardTitle className="flex items-center gap-2 text-base text-white">
+              <Calendar className="h-4 w-4 text-violet-400" />
               Schedule Interview
             </CardTitle>
             <CardDescription>
@@ -218,7 +231,7 @@ export function InterviewPrepPage() {
                   id="iv-company"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  placeholder="e.g., Razorpay"
+                  placeholder="e.g., Google, Razorpay"
                   required
                 />
               </div>
@@ -232,27 +245,41 @@ export function InterviewPrepPage() {
                   required
                 />
               </div>
+              <div>
+                <Label htmlFor="iv-round">Round</Label>
+                <Input
+                  id="iv-round"
+                  value={roundName}
+                  onChange={(e) => setRoundName(e.target.value)}
+                  placeholder="e.g., Technical Round 1"
+                  required
+                />
+              </div>
+
+              {/* Separate Date and Time for bulletproof usability */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label htmlFor="iv-round">Round</Label>
+                  <Label htmlFor="iv-date">Date</Label>
                   <Input
-                    id="iv-round"
-                    value={roundName}
-                    onChange={(e) => setRoundName(e.target.value)}
+                    id="iv-date"
+                    type="date"
+                    value={scheduleDate}
+                    onChange={(e) => setScheduleDate(e.target.value)}
                     required
                   />
                 </div>
                 <div>
-                  <Label htmlFor="iv-date">Date &amp; time</Label>
+                  <Label htmlFor="iv-time">Time</Label>
                   <Input
-                    id="iv-date"
-                    type="datetime-local"
-                    value={scheduledAt}
-                    onChange={(e) => setScheduledAt(e.target.value)}
+                    id="iv-time"
+                    type="time"
+                    value={scheduleTime}
+                    onChange={(e) => setScheduleTime(e.target.value)}
                     required
                   />
                 </div>
               </div>
+
               <div>
                 <Label htmlFor="iv-notes">Notes (optional)</Label>
                 <textarea
@@ -261,7 +288,7 @@ export function InterviewPrepPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Meeting link, interviewer name, topics..."
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-500"
                 />
               </div>
               <Button type="submit" className="w-full" disabled={createMutation.isPending}>
@@ -272,9 +299,10 @@ export function InterviewPrepPage() {
           </CardContent>
         </Card>
 
+        {/* Scheduled Interviews List */}
         <Card className="lg:col-span-7">
           <CardHeader>
-            <CardTitle className="text-base">
+            <CardTitle className="text-base text-white">
               Scheduled &amp; Past Interviews ({interviews.length})
             </CardTitle>
             <CardDescription>
@@ -283,16 +311,16 @@ export function InterviewPrepPage() {
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <div className="flex items-center gap-2 text-sm text-slate-600">
-                <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+              <div className="flex items-center justify-center py-12 gap-2 text-sm text-slate-400">
+                <Loader2 className="h-4 w-4 animate-spin text-violet-400" />
                 <span>Loading interviews...</span>
               </div>
             ) : interviews.length === 0 ? (
-              <p className="text-sm text-slate-500 py-6 text-center">
-                No interviews scheduled yet.
+              <p className="text-sm text-slate-500 py-10 text-center">
+                No interviews scheduled yet. Fill out the form to schedule one.
               </p>
             ) : (
-              <div className="divide-y divide-slate-200">
+              <div className="divide-y divide-white/[0.08]">
                 {interviews.map((iv) => (
                   <div
                     key={iv.id}
@@ -300,12 +328,12 @@ export function InterviewPrepPage() {
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-sm text-slate-900">
+                        <span className="font-semibold text-sm text-white">
                           {iv.roleTitle} — {iv.company}
                         </span>
                         <Badge variant={statusBadgeVariant[iv.status]}>{iv.status}</Badge>
                       </div>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <p className="text-xs text-slate-400 mt-0.5">
                         {iv.roundName} · {new Date(iv.scheduledAt).toLocaleString()}
                       </p>
                     </div>
@@ -319,7 +347,7 @@ export function InterviewPrepPage() {
                             status: e.target.value as InterviewStatus,
                           })
                         }
-                        className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs"
+                        className="rounded-lg border border-white/[0.12] bg-[#162035] px-2.5 py-1 text-xs text-slate-200"
                       >
                         <option value="SCHEDULED">Scheduled</option>
                         <option value="COMPLETED">Completed</option>
@@ -327,7 +355,7 @@ export function InterviewPrepPage() {
                       </select>
 
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
                         onClick={() => selectInterviewForPrep(iv)}
                       >
@@ -340,7 +368,7 @@ export function InterviewPrepPage() {
                         onClick={() => deleteMutation.mutate(iv.id)}
                         aria-label="Delete interview"
                       >
-                        <Trash2 className="h-4 w-4 text-rose-600" />
+                        <Trash2 className="h-4 w-4 text-rose-400 hover:text-rose-300" />
                       </Button>
                     </div>
                   </div>
@@ -351,18 +379,19 @@ export function InterviewPrepPage() {
         </Card>
       </div>
 
-      <Card className="border-[#BFE3DC]">
+      {/* Practice Question Generator */}
+      <Card className="border-violet-500/25 shadow-[0_4px_30px_rgba(108,99,255,0.12)]">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <MessageSquareCode className="h-4 w-4 text-[#0F766E]" />
-            Practice Question Generator &amp; Answer Evaluator
+          <CardTitle className="flex items-center gap-2 text-base text-white">
+            <MessageSquareCode className="h-5 w-5 text-violet-400" />
+            Practice Question Generator &amp; AI Answer Evaluator
           </CardTitle>
           <CardDescription>
             Generate role-tailored HR, technical, and scenario questions, then test your own
-            answers for instant scoring.
+            answers for instant scoring and actionable feedback.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-5">
+        <CardContent className="space-y-6">
           {prepError && <Alert variant="error">{prepError}</Alert>}
           {evalError && <Alert variant="error">{evalError}</Alert>}
 
@@ -376,7 +405,7 @@ export function InterviewPrepPage() {
               />
             </div>
             <div>
-              <Label>Role title</Label>
+              <Label>Role Title</Label>
               <Input
                 value={prepRole}
                 onChange={(e) => setPrepRole(e.target.value)}
@@ -394,6 +423,7 @@ export function InterviewPrepPage() {
             <Button
               disabled={generatePrepMutation.isPending}
               onClick={() => generatePrepMutation.mutate()}
+              className="w-full"
             >
               {generatePrepMutation.isPending ? (
                 <>
@@ -410,8 +440,8 @@ export function InterviewPrepPage() {
           </div>
 
           {prepData && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+            <div className="space-y-5 pt-2">
+              <div className="flex flex-wrap gap-2 border-b border-white/[0.08] pb-4">
                 <Button
                   size="sm"
                   variant={activeTab === 'technical' ? 'primary' : 'outline'}
@@ -435,7 +465,8 @@ export function InterviewPrepPage() {
                 </Button>
               </div>
 
-              <div className="space-y-4">
+              {/* Questions List with Ultra-Crisp Dark Theme Readability */}
+              <div className="space-y-5">
                 {currentQuestions.map((item, idx) => {
                   const key = `${activeTab}-${idx}`;
                   const isRevealed = Boolean(revealedMap[key]);
@@ -444,14 +475,14 @@ export function InterviewPrepPage() {
                   return (
                     <div
                       key={key}
-                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3"
+                      className="rounded-2xl border border-white/[0.08] bg-[#162035] p-5 space-y-4 hover:border-white/[0.16] transition-all shadow-[0_4px_20px_rgba(0,0,0,0.25)]"
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <p className="font-medium text-sm text-slate-900">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <p className="font-semibold text-base text-white flex-1 leading-snug">
                           {idx + 1}. {item.question}
                         </p>
                         <Button
-                          variant="outline"
+                          variant="secondary"
                           size="sm"
                           onClick={() =>
                             setRevealedMap((prev) => ({ ...prev, [key]: !isRevealed }))
@@ -459,40 +490,46 @@ export function InterviewPrepPage() {
                         >
                           {isRevealed ? (
                             <>
-                              <EyeOff className="h-3.5 w-3.5" />
+                              <EyeOff className="h-3.5 w-3.5 text-violet-400" />
                               Hide Sample
                             </>
                           ) : (
                             <>
-                              <Eye className="h-3.5 w-3.5" />
+                              <Eye className="h-3.5 w-3.5 text-violet-400" />
                               Reveal Sample
                             </>
                           )}
                         </Button>
                       </div>
 
-                      <p className="text-xs text-[#0F766E]">Tip: {item.focusTip}</p>
+                      {/* Focus Tip */}
+                      <div className="flex items-center gap-2 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 text-xs text-amber-300 w-fit">
+                        <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                        <span>Tip: {item.focusTip}</span>
+                      </div>
 
+                      {/* Sample Answer Card */}
                       {isRevealed && (
-                        <div className="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
-                          {item.sampleAnswer}
+                        <div className="rounded-xl border border-violet-500/30 bg-violet-950/20 p-4 text-sm text-slate-200 leading-relaxed space-y-1">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-violet-400">Sample Answer</p>
+                          <p>{item.sampleAnswer}</p>
                         </div>
                       )}
 
-                      <div className="space-y-2 pt-1">
+                      {/* Answer Input and Evaluation Action */}
+                      <div className="space-y-2.5 pt-1">
                         <textarea
-                          rows={2}
+                          rows={3}
                           value={answersMap[key] ?? ''}
                           onChange={(e) =>
                             setAnswersMap((prev) => ({ ...prev, [key]: e.target.value }))
                           }
-                          placeholder="Write your practice answer here to get a score and feedback..."
-                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                          placeholder="Type your practice answer here to get an instant AI score and feedback..."
+                          className="w-full rounded-xl border border-white/[0.12] bg-[#0E1526] p-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all leading-relaxed"
                         />
                         <div className="flex justify-end">
                           <Button
                             size="sm"
-                            variant="outline"
                             disabled={evaluatingKey === key}
                             onClick={() => handleEvaluateAnswer(key, item.question)}
                           >
@@ -511,32 +548,35 @@ export function InterviewPrepPage() {
                         </div>
                       </div>
 
+                      {/* Evaluation Feedback */}
                       {evaluation && (
-                        <div className="rounded-lg border border-[#BFE3DC] bg-[#E6F4F1]/50 p-3.5 space-y-2 text-xs">
+                        <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4 space-y-3 text-sm">
                           <div className="flex items-center justify-between">
-                            <span className="font-semibold text-slate-900">Answer Feedback</span>
-                            <Badge variant="teal">Score: {evaluation.score} / 10</Badge>
+                            <span className="font-bold text-white flex items-center gap-2">
+                              Feedback &amp; Rating
+                            </span>
+                            <Badge variant="emerald">Score: {evaluation.score} / 10</Badge>
                           </div>
                           <div>
-                            <p className="font-medium text-emerald-800">Strengths:</p>
-                            <ul className="list-disc pl-4 text-slate-700">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">Strengths:</p>
+                            <ul className="list-disc pl-5 text-slate-300 text-xs space-y-1">
                               {evaluation.strengths.map((s, i) => (
                                 <li key={i}>{s}</li>
                               ))}
                             </ul>
                           </div>
                           <div>
-                            <p className="font-medium text-amber-800">Improvements:</p>
-                            <ul className="list-disc pl-4 text-slate-700">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">Areas for Improvement:</p>
+                            <ul className="list-disc pl-5 text-slate-300 text-xs space-y-1">
                               {evaluation.improvements.map((imp, i) => (
                                 <li key={i}>{imp}</li>
                               ))}
                             </ul>
                           </div>
-                          <p className="text-slate-800">
-                            <span className="font-medium">Stronger example:</span>{' '}
-                            {evaluation.betterAnswer}
-                          </p>
+                          <div className="pt-1 border-t border-white/[0.08]">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-violet-400 mb-1">Model Example:</p>
+                            <p className="text-xs text-slate-300 italic">{evaluation.betterAnswer}</p>
+                          </div>
                         </div>
                       )}
                     </div>

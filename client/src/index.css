@@ -3,6 +3,8 @@
 
 /* ─── Design Tokens ─────────────────────────────────────────── */
 :root {
+  color-scheme: dark;
+
   /* Canvas */
   --bg: #0A0F1E;
   --bg-surface: #111827;
@@ -33,6 +35,50 @@
   --warning: #F59E0B;
   --danger: #EF4444;
   --info: #3B82F6;
+}
+
+/* ─── Form Controls & Date Pickers ─────────────────────────── */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(1.2);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.2s;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+textarea {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  color: #F1F5F9 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+textarea::placeholder {
+  color: #64748B !important;
+}
+
+textarea:focus {
+  outline: none !important;
+  border-color: rgba(108, 99, 255, 0.7) !important;
+  box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.25) !important;
+  background-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+select {
+  background-color: #131C2E !important;
+  color: #F1F5F9 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+select option {
+  background-color: #131C2E !important;
+  color: #F1F5F9 !important;
 }
 
 /* ─── Base ───────────────────────────────────────────────────── */

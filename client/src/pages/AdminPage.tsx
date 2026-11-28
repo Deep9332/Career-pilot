@@ -262,11 +262,11 @@ export function AdminPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold text-slate-900">
+          <h1 className="flex items-center gap-2 text-2xl font-semibold text-white">
             <ShieldCheck className="h-6 w-6 text-[#0F766E]" />
             Platform Admin Panel
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-slate-400">
             Manage users, curate or sync job listings, and monitor email &amp; worker logs.
           </p>
         </div>
@@ -304,7 +304,7 @@ export function AdminPage() {
       {tab === 'overview' && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {loadingOverview || !overview ? (
-            <div className="flex items-center gap-2 text-sm text-slate-600">
+            <div className="flex items-center gap-2 text-sm text-slate-400">
               <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
               <span>Loading overview...</span>
             </div>
@@ -316,7 +316,7 @@ export function AdminPage() {
                     <span>Users (Active / Total)</span>
                     <Users className="h-4 w-4 text-[#0F766E]" />
                   </div>
-                  <p className="mt-2 text-2xl font-semibold text-slate-900">
+                  <p className="mt-2 text-2xl font-semibold text-white">
                     {overview.activeUsers} / {overview.totalUsers}
                   </p>
                 </CardContent>
@@ -327,7 +327,7 @@ export function AdminPage() {
                     <span>Jobs (Active / Total)</span>
                     <Briefcase className="h-4 w-4 text-[#0F766E]" />
                   </div>
-                  <p className="mt-2 text-2xl font-semibold text-slate-900">
+                  <p className="mt-2 text-2xl font-semibold text-white">
                     {overview.activeJobs} / {overview.totalJobs}
                   </p>
                 </CardContent>
@@ -338,7 +338,7 @@ export function AdminPage() {
                     <span>Applications / Resumes</span>
                     <Activity className="h-4 w-4 text-[#0F766E]" />
                   </div>
-                  <p className="mt-2 text-2xl font-semibold text-slate-900">
+                  <p className="mt-2 text-2xl font-semibold text-white">
                     {overview.totalApplications} / {overview.totalResumes}
                   </p>
                 </CardContent>
@@ -349,7 +349,7 @@ export function AdminPage() {
                     <span>Emails (Sent / Failed)</span>
                     <Mail className="h-4 w-4 text-[#0F766E]" />
                   </div>
-                  <p className="mt-2 text-2xl font-semibold text-slate-900">
+                  <p className="mt-2 text-2xl font-semibold text-white">
                     {overview.sentEmails} / {overview.failedEmails}
                   </p>
                 </CardContent>
@@ -366,7 +366,7 @@ export function AdminPage() {
           </CardHeader>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+              <thead className="border-b border-white/[0.08] bg-white/[0.03] text-xs font-semibold text-slate-400">
                 <tr>
                   <th className="px-4 py-3">User</th>
                   <th className="px-4 py-3">Role</th>
@@ -379,7 +379,7 @@ export function AdminPage() {
                 {users.map((u) => (
                   <tr key={u.id}>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{u.name}</p>
+                      <p className="font-medium text-white">{u.name}</p>
                       <p className="text-xs text-slate-500">{u.email}</p>
                     </td>
                     <td className="px-4 py-3">
@@ -390,7 +390,7 @@ export function AdminPage() {
                         {u.isActive ? 'Active' : 'Blocked'}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
+                    <td className="px-4 py-3 text-xs text-slate-400">
                       {u._count.applications} apps · {u._count.resumes} resumes
                     </td>
                     <td className="px-4 py-3 text-right space-x-2">
@@ -467,7 +467,7 @@ export function AdminPage() {
             </CardHeader>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <thead className="border-b border-white/[0.08] bg-white/[0.03] text-xs font-semibold text-slate-400">
                   <tr>
                     <th className="px-4 py-3">Role &amp; Company</th>
                     <th className="px-4 py-3">Source</th>
@@ -479,7 +479,7 @@ export function AdminPage() {
                   {jobs.map((j) => (
                     <tr key={j.id}>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-slate-900">{j.title}</p>
+                        <p className="font-medium text-white">{j.title}</p>
                         <p className="text-xs text-slate-500">
                           {j.company} · {j.location}
                         </p>
@@ -624,11 +624,11 @@ export function AdminPage() {
                 emailDesk.emails.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-slate-200 bg-white p-4 space-y-3"
+                    className="rounded-xl border border-white/[0.08] bg-white p-4 space-y-3"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <p className="font-medium text-slate-900">{item.subject}</p>
+                        <p className="font-medium text-white">{item.subject}</p>
                         <p className="text-xs text-slate-500">
                           From: {item.senderName ? `${item.senderName} <${item.senderEmail}>` : item.senderEmail} → {item.recipientEmail} ·{' '}
                           {new Date(item.createdAt).toLocaleString()}
@@ -660,7 +660,7 @@ export function AdminPage() {
                       </div>
                     </div>
 
-                    <p className="text-sm text-slate-700 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 border border-slate-100">
+                    <p className="text-sm text-slate-700 whitespace-pre-wrap rounded-lg bg-white/[0.03] p-3 border border-slate-100">
                       {item.body}
                     </p>
 
@@ -682,7 +682,7 @@ export function AdminPage() {
                     )}
 
                     {replyingEmailId === item.id ? (
-                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-3">
+                      <div className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-3 space-y-3">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-semibold text-slate-700">
                             Manual Reply to {item.senderEmail}
@@ -707,7 +707,7 @@ export function AdminPage() {
                           value={replyBody}
                           onChange={(e) => setReplyBody(e.target.value)}
                           placeholder="Write your manual reply..."
-                          className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                          className="w-full rounded-md border border-white/[0.08] bg-white px-3 py-2 text-sm"
                         />
                         <div className="flex justify-end gap-2">
                           <Button
@@ -766,15 +766,15 @@ export function AdminPage() {
               {logs?.syncLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="rounded-lg border border-slate-200 p-3 text-xs space-y-1"
+                  className="rounded-lg border border-white/[0.08] p-3 text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-900">{log.provider}</span>
+                    <span className="font-semibold text-white">{log.provider}</span>
                     <Badge variant={log.status === 'SUCCESS' ? 'emerald' : 'rose'}>
                       {log.status}
                     </Badge>
                   </div>
-                  <p className="text-slate-600">
+                  <p className="text-slate-400">
                     Fetched: {log.fetchedCount} · New: {log.newCount}
                   </p>
                   {log.errorMessage && <p className="text-rose-600">{log.errorMessage}</p>}
@@ -793,10 +793,10 @@ export function AdminPage() {
               {logs?.emailLogs.map((email) => (
                 <div
                   key={email.id}
-                  className="rounded-lg border border-slate-200 p-3 text-xs space-y-1"
+                  className="rounded-lg border border-white/[0.08] p-3 text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900 truncate">{email.subject}</span>
+                    <span className="font-semibold text-white truncate">{email.subject}</span>
                     <Badge
                       variant={
                         email.deliveryStatus === 'SENT'
@@ -809,7 +809,7 @@ export function AdminPage() {
                       {email.deliveryStatus}
                     </Badge>
                   </div>
-                  <p className="text-slate-600">
+                  <p className="text-slate-400">
                     {email.user.email} · {email.type}
                   </p>
                   {email.errorMessage && <p className="text-rose-600">{email.errorMessage}</p>}

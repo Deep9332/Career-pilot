@@ -89,7 +89,7 @@ export function InboxPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Email Inbox</h1>
+          <h1 className="text-2xl font-semibold text-white">Email Inbox</h1>
           <p className="text-sm text-slate-500">
             View incoming emails from Gmail/senders, automatic AI replies, and manual replies from Admin.
           </p>
@@ -163,7 +163,7 @@ export function InboxPage() {
                   placeholder="Write the incoming email message..."
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                  className="w-full rounded-md border border-white/[0.08] px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
                 />
               </div>
               <Button type="submit" className="w-full" disabled={receiveMutation.isPending}>
@@ -204,12 +204,12 @@ export function InboxPage() {
                 emails.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-slate-200 bg-white p-4 space-y-3"
+                    className="rounded-2xl border border-white/[0.08] bg-[#162035] p-5 space-y-3 shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <p className="font-medium text-slate-900">{item.subject}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="font-semibold text-white">{item.subject}</p>
+                        <p className="text-xs text-slate-400 mt-0.5">
                           From: {item.senderName ? `${item.senderName} <${item.senderEmail}>` : item.senderEmail} ·{' '}
                           {new Date(item.createdAt).toLocaleString()}
                         </p>
@@ -240,28 +240,28 @@ export function InboxPage() {
                       </div>
                     </div>
 
-                    <p className="text-sm text-slate-700 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 border border-slate-100">
+                    <p className="text-sm text-slate-200 whitespace-pre-wrap rounded-xl bg-[#0E1526] p-3.5 border border-white/[0.08] leading-relaxed">
                       {item.body}
                     </p>
 
                     {item.importanceReason && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-400">
                         Triage reason: {item.importanceReason}
                       </p>
                     )}
 
                     {item.replyBody && (
-                      <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 space-y-1">
-                        <p className="text-xs font-semibold text-emerald-800">
+                      <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3.5 space-y-1">
+                        <p className="text-xs font-semibold text-emerald-400">
                           Reply ({item.repliedBy === 'AUTO_AI' ? 'Automatic AI Reply' : `Manual by ${item.repliedBy || 'Admin'}`}) ·{' '}
                           {item.repliedAt ? new Date(item.repliedAt).toLocaleString() : ''}
                         </p>
                         {item.replySubject && (
-                          <p className="text-xs font-medium text-emerald-900">
+                          <p className="text-xs font-medium text-emerald-300">
                             Subject: {item.replySubject}
                           </p>
                         )}
-                        <p className="text-sm text-emerald-950 whitespace-pre-wrap">
+                        <p className="text-sm text-slate-200 whitespace-pre-wrap">
                           {item.replyBody}
                         </p>
                       </div>

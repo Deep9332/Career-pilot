@@ -66,8 +66,8 @@ export function NotificationsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Notifications &amp; Reminders</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-2xl font-semibold text-white">Notifications &amp; Reminders</h1>
+          <p className="text-sm text-slate-400">
             History of job alerts, interview reminders, follow-up notices, and account emails.
           </p>
         </div>
@@ -97,7 +97,7 @@ export function NotificationsPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center gap-2 text-sm text-slate-600">
+        <div className="flex items-center gap-2 text-sm text-slate-400">
           <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
           <span>Loading notifications...</span>
         </div>
@@ -130,13 +130,13 @@ export function NotificationsPage() {
                     {!item.readAt && (
                       <span className="h-2 w-2 rounded-full bg-[#0F766E]" aria-label="Unread" />
                     )}
-                    <span className="font-medium text-sm text-slate-900">{item.subject}</span>
+                    <span className="font-medium text-sm text-white">{item.subject}</span>
                     <Badge variant="neutral">{item.type.replace(/_/g, ' ')}</Badge>
                     <Badge variant={deliveryBadge[item.deliveryStatus]}>
                       {item.deliveryStatus}
                     </Badge>
                   </div>
-                  <p className="text-xs text-slate-600 whitespace-pre-line">{item.bodyPreview}</p>
+                  <p className="text-xs text-slate-400 whitespace-pre-line">{item.bodyPreview}</p>
                   <p className="text-[11px] text-slate-400">
                     {new Date(item.createdAt).toLocaleString()}
                     {item.errorMessage ? ` · Error: ${item.errorMessage}` : ''}

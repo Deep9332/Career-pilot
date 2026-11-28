@@ -17,8 +17,8 @@ export function AdminPlaceholderPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Platform Admin Panel</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-2xl font-semibold text-white">Platform Admin Panel</h1>
+        <p className="text-sm text-slate-400">
           Role-based admin guard verified. Full user, job, and log controls arrive in Step 13.
         </p>
       </div>
