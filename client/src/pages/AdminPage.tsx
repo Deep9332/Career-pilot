@@ -111,10 +111,14 @@ export function AdminPage() {
 
   const updateRuleMutation = useMutation({
     mutationFn: async () => {
-      const importanceKeywords = keywordsInput
+      const parsedKeywords = keywordsInput
         .split(',')
         .map((k) => k.trim())
         .filter(Boolean);
+      const importanceKeywords =
+        parsedKeywords.length > 0
+          ? parsedKeywords
+          : ['interview', 'offer', 'urgent', 'shortlisted', 'salary', 'complaint', 'billing', 'security', 'hr'];
       await api.patch('/api/admin/email-rules', {
         autoReplyEnabled,
         importanceKeywords,

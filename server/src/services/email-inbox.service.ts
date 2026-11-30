@@ -289,7 +289,17 @@ export async function syncGmailInbox() {
   let skipped = 0;
 
   try {
-    await client.connect();
+    try {
+      await client.connect();
+    } catch (imapErr) {
+      const msg = imapErr instanceof Error ? imapErr.message : 'Failed to connect to Gmail IMAP';
+      console.error('[Gmail IMAP Sync Error]:', msg);
+      throw new AppError(
+        400,
+        'GMAIL_SYNC_ERROR',
+        `Gmail Sync Error: ${msg}. Please verify your GMAIL_USER and GMAIL_APP_PASSWORD in Render settings.`
+      );
+    }
     const lock = await client.getMailboxLock('INBOX');
     try {
       const since = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
