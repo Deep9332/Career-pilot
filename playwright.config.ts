@@ -18,20 +18,6 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: process.env.RUN_LOCAL_SERVER
-    ? [
-        {
-          command: 'cmd.exe /c "set NODE_OPTIONS=--max-old-space-size=4096 && npm.cmd run dev:server"',
-          url: 'http://localhost:3000/api/health',
-          reuseExistingServer: true,
-          timeout: 120000,
-        },
-        {
-          command: 'cmd.exe /c "set NODE_OPTIONS=--max-old-space-size=4096 && npm.cmd run dev:client"',
-          url: 'http://localhost:5173',
-          reuseExistingServer: true,
-          timeout: 120000,
-        },
-      ]
-    : undefined,
+  // webServer is disabled so Playwright tests directly against live deployed Vercel/Render without local DB
+
 });
