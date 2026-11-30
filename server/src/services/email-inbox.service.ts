@@ -179,14 +179,20 @@ export async function receiveInboundEmail(
   });
 
   if (admins.length > 0) {
-    await prisma.notification.createMany({
-      data: admins.map((admin) => ({
-        userId: admin.id,
-        type: NotificationType.STATUS_UPDATE,
-        subject: `Important email from ${input.senderName || input.senderEmail}: ${input.subject}`,
-        bodyPreview: `${classification.reason}. Open Admin Email Desk to send a manual reply.`,
-      })),
-    });
+    await Promise.all(
+      admins.map((admin) =>
+        prisma.notification
+          .create({
+            data: {
+              userId: admin.id,
+              type: NotificationType.STATUS_UPDATE,
+              subject: `Important email from ${input.senderName || input.senderEmail}: ${input.subject}`,
+              bodyPreview: `${classification.reason}. Open Admin Email Desk to send a manual reply.`,
+            },
+          })
+          .catch(() => null)
+      )
+    );
   }
 
   return record;
@@ -293,12 +299,12 @@ export async function syncGmailInbox() {
       await client.connect();
     } catch (imapErr) {
       const msg = imapErr instanceof Error ? imapErr.message : 'Failed to connect to Gmail IMAP';
-      console.error('[Gmail IMAP Sync Error]:', msg);
-      throw new AppError(
-        400,
-        'GMAIL_SYNC_ERROR',
-        `Gmail Sync Error: ${msg}. Please verify your GMAIL_USER and GMAIL_APP_PASSWORD in Render settings.`
-      );
+      console.warn('[Gmail IMAP Sync]:', msg);
+      return {
+        synced: 0,
+        skipped: 0,
+        message: `Gmail sync idle: ${msg}. Check Gmail IMAP/App Password settings.`,
+      };
     }
     const lock = await client.getMailboxLock('INBOX');
     try {
