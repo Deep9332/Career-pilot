@@ -175,7 +175,7 @@ export function RegisterPage() {
 
       <p className="mt-5 text-center text-xs text-slate-400">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-violet-400 hover:text-violet-300 transition-colors">
+        <Link to="/login" className="font-semibold text-blue-400 hover:text-blue-300 transition-colors">
           Sign in
         </Link>
       </p>

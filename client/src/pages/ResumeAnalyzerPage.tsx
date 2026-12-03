@@ -244,8 +244,8 @@ export function ResumeAnalyzerPage() {
             onClick={() => fileInputRef.current?.click()}
             className={`rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-200 cursor-pointer ${
               dragActive
-                ? 'border-[#6C63FF] bg-[#6C63FF]/10'
-                : 'border-white/12 bg-white/[0.02] hover:border-[#6C63FF]/50 hover:bg-white/[0.04]'
+                ? 'border-blue-500 bg-blue-500/10'
+                : 'border-white/12 bg-white/[0.02] hover:border-blue-500/50 hover:bg-white/[0.04]'
             }`}
           >
             <input
@@ -255,7 +255,7 @@ export function ResumeAnalyzerPage() {
               onChange={handleFileChange}
               className="hidden"
             />
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-400 shadow-[0_0_16px_rgba(108,99,255,0.2)]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/15 text-blue-400 shadow-[0_0_16px_rgba(37,99,235,0.2)]">
               {uploadMutation.isPending ? (
                 <Loader2 className="h-6 w-6 animate-spin" />
               ) : (
@@ -274,7 +274,7 @@ export function ResumeAnalyzerPage() {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-16 gap-3 text-sm text-slate-400">
-          <Loader2 className="h-5 w-5 animate-spin text-violet-400" />
+          <Loader2 className="h-5 w-5 animate-spin text-blue-400" />
           <span>Loading uploaded resumes...</span>
         </div>
       ) : error ? (
@@ -288,16 +288,16 @@ export function ResumeAnalyzerPage() {
       ) : (
         <div className="space-y-6">
           {activeResume && (
-            <Card className="border-violet-500/30 shadow-[0_4px_24px_rgba(108,99,255,0.12)]">
+            <Card className="border-blue-500/30 shadow-[0_4px_24px_rgba(37,99,235,0.12)]">
               <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
                     <FileText className="h-5 w-5" />
                   </span>
                   <div>
                     <div className="flex items-center gap-2">
                       <CardTitle className="text-base text-white">{activeResume.fileName}</CardTitle>
-                      <Badge variant="violet">
+                      <Badge variant="blue">
                         <CheckCircle2 className="h-3 w-3 mr-1" />
                         Active
                       </Badge>
@@ -371,7 +371,7 @@ export function ResumeAnalyzerPage() {
                   ) : (
                     <div className="flex flex-wrap gap-2">
                       {activeResume.extractedSkills.map((skill) => (
-                        <Badge key={skill} variant="violet">
+                        <Badge key={skill} variant="blue">
                           {skill}
                         </Badge>
                       ))}
@@ -417,7 +417,7 @@ export function ResumeAnalyzerPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <Lightbulb className="h-4 w-4 text-violet-400" />
+                    <Lightbulb className="h-4 w-4 text-blue-400" />
                     Improvement Suggestions
                   </CardTitle>
                   <CardDescription>Actionable steps to strengthen your resume.</CardDescription>

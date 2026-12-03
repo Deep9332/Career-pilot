@@ -113,7 +113,7 @@ export function GoogleSignInButton({
       type="button"
       onClick={handleGoogleSignIn}
       disabled={disabled || isRedirecting}
-      className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white px-6 text-sm font-medium text-slate-900 shadow-sm transition-all duration-150 hover:bg-slate-100 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C63FF]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0F1E] disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none"
+      className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white px-6 text-sm font-medium text-slate-900 shadow-sm transition-all duration-150 hover:bg-slate-100 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090B10] disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none"
     >
       {isRedirecting ? (
         <>

@@ -174,7 +174,7 @@ export function QuickProfileSetupPage() {
       <div className="mt-4 pt-3 border-t border-white/[0.08] text-center">
         <p className="text-[11px] text-slate-500">
           💡 You can edit education, upload your PDF resume, or update skills anytime from{' '}
-          <span className="text-violet-400 font-medium">My Profile</span> in the sidebar.
+          <span className="text-blue-400 font-medium">My Profile</span> in the sidebar.
         </p>
       </div>
     </AuthLayout>

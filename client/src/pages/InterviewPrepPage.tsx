@@ -215,7 +215,7 @@ export function InterviewPrepPage() {
         <Card className="lg:col-span-5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base text-white">
-              <Calendar className="h-4 w-4 text-violet-400" />
+              <Calendar className="h-4 w-4 text-blue-400" />
               Schedule Interview
             </CardTitle>
             <CardDescription>
@@ -288,7 +288,7 @@ export function InterviewPrepPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Meeting link, interviewer name, topics..."
-                  className="w-full rounded-xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-500"
+                  className="w-full rounded-xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
                 />
               </div>
               <Button type="submit" className="w-full" disabled={createMutation.isPending}>
@@ -312,7 +312,7 @@ export function InterviewPrepPage() {
           <CardContent>
             {isLoading ? (
               <div className="flex items-center justify-center py-12 gap-2 text-sm text-slate-400">
-                <Loader2 className="h-4 w-4 animate-spin text-violet-400" />
+                <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
                 <span>Loading interviews...</span>
               </div>
             ) : interviews.length === 0 ? (
@@ -347,7 +347,7 @@ export function InterviewPrepPage() {
                             status: e.target.value as InterviewStatus,
                           })
                         }
-                        className="rounded-lg border border-white/[0.12] bg-[#162035] px-2.5 py-1 text-xs text-slate-200"
+                        className="rounded-lg border border-white/[0.12] bg-[#181D2A] px-2.5 py-1 text-xs text-slate-200"
                       >
                         <option value="SCHEDULED">Scheduled</option>
                         <option value="COMPLETED">Completed</option>
@@ -380,10 +380,10 @@ export function InterviewPrepPage() {
       </div>
 
       {/* Practice Question Generator */}
-      <Card className="border-violet-500/25 shadow-[0_4px_30px_rgba(108,99,255,0.12)]">
+      <Card className="border-blue-500/25 shadow-[0_4px_30px_rgba(37,99,235,0.12)]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base text-white">
-            <MessageSquareCode className="h-5 w-5 text-violet-400" />
+            <MessageSquareCode className="h-5 w-5 text-blue-400" />
             Practice Question Generator &amp; AI Answer Evaluator
           </CardTitle>
           <CardDescription>
@@ -475,7 +475,7 @@ export function InterviewPrepPage() {
                   return (
                     <div
                       key={key}
-                      className="rounded-2xl border border-white/[0.08] bg-[#162035] p-5 space-y-4 hover:border-white/[0.16] transition-all shadow-[0_4px_20px_rgba(0,0,0,0.25)]"
+                      className="rounded-2xl border border-white/[0.08] bg-[#181D2A] p-5 space-y-4 hover:border-white/[0.16] transition-all shadow-[0_4px_20px_rgba(0,0,0,0.25)]"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <p className="font-semibold text-base text-white flex-1 leading-snug">
@@ -490,12 +490,12 @@ export function InterviewPrepPage() {
                         >
                           {isRevealed ? (
                             <>
-                              <EyeOff className="h-3.5 w-3.5 text-violet-400" />
+                              <EyeOff className="h-3.5 w-3.5 text-blue-400" />
                               Hide Sample
                             </>
                           ) : (
                             <>
-                              <Eye className="h-3.5 w-3.5 text-violet-400" />
+                              <Eye className="h-3.5 w-3.5 text-blue-400" />
                               Reveal Sample
                             </>
                           )}
@@ -510,8 +510,8 @@ export function InterviewPrepPage() {
 
                       {/* Sample Answer Card */}
                       {isRevealed && (
-                        <div className="rounded-xl border border-violet-500/30 bg-violet-950/20 p-4 text-sm text-slate-200 leading-relaxed space-y-1">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-violet-400">Sample Answer</p>
+                        <div className="rounded-xl border border-blue-500/30 bg-blue-950/20 p-4 text-sm text-slate-200 leading-relaxed space-y-1">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">Sample Answer</p>
                           <p>{item.sampleAnswer}</p>
                         </div>
                       )}
@@ -525,7 +525,7 @@ export function InterviewPrepPage() {
                             setAnswersMap((prev) => ({ ...prev, [key]: e.target.value }))
                           }
                           placeholder="Type your practice answer here to get an instant AI score and feedback..."
-                          className="w-full rounded-xl border border-white/[0.12] bg-[#0E1526] p-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all leading-relaxed"
+                          className="w-full rounded-xl border border-white/[0.12] bg-[#0E1117] p-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all leading-relaxed"
                         />
                         <div className="flex justify-end">
                           <Button
@@ -574,7 +574,7 @@ export function InterviewPrepPage() {
                             </ul>
                           </div>
                           <div className="pt-1 border-t border-white/[0.08]">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-violet-400 mb-1">Model Example:</p>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-blue-400 mb-1">Model Example:</p>
                             <p className="text-xs text-slate-300 italic">{evaluation.betterAnswer}</p>
                           </div>
                         </div>

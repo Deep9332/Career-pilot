@@ -138,7 +138,7 @@ export function ProfilePage() {
         <div className="flex items-center gap-2.5">
           <Link to="/resume-analyzer">
             <Button type="button" variant="outline" size="sm">
-              <Sparkles className="h-4 w-4 text-violet-400" />
+              <Sparkles className="h-4 w-4 text-blue-400" />
               Auto-fill via Resume
             </Button>
           </Link>
@@ -156,7 +156,7 @@ export function ProfilePage() {
       </div>
 
       {/* Identity & Completeness Banner */}
-      <Card className="border-violet-500/20 bg-gradient-to-br from-[#131C2E] to-[#0F172A]">
+      <Card className="border-blue-500/20 bg-gradient-to-br from-[#131722] to-[#0E1117]">
         <CardContent className="pt-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="flex items-center gap-4">
@@ -170,7 +170,7 @@ export function ProfilePage() {
               ) : (
                 <div
                   className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-lg font-bold text-white shadow-lg"
-                  style={{ background: 'linear-gradient(135deg,#6C63FF,#A78BFA)' }}
+                  style={{ background: 'linear-gradient(135deg,#2563EB,#0EA5E9)' }}
                 >
                   {userInitials}
                 </div>
@@ -185,11 +185,11 @@ export function ProfilePage() {
                       Verified
                     </Badge>
                   )}
-                  {isGoogleConnected && <Badge variant="violet">Google Connected</Badge>}
+                  {isGoogleConnected && <Badge variant="blue">Google Connected</Badge>}
                 </div>
                 <p className="text-xs text-slate-400">{data?.user.email}</p>
                 {data?.activeResume && (
-                  <p className="inline-flex items-center gap-1.5 text-xs text-violet-300 pt-0.5">
+                  <p className="inline-flex items-center gap-1.5 text-xs text-sky-300 pt-0.5">
                     <FileText className="h-3.5 w-3.5" />
                     Active resume: {data.activeResume.fileName} ({data.activeResume.extractedSkills.length} skills extracted)
                   </p>
@@ -200,14 +200,14 @@ export function ProfilePage() {
             <div className="w-full md:w-64 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-400 font-medium">Profile Completeness</span>
-                <span className="font-semibold text-violet-300">{completionPct}%</span>
+                <span className="font-semibold text-sky-300">{completionPct}%</span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
                 <div
                   className="h-full rounded-full transition-all duration-300"
                   style={{
                     width: `${completionPct}%`,
-                    background: 'linear-gradient(90deg, #6C63FF, #34D399)',
+                    background: 'linear-gradient(90deg, #2563EB, #10B981)',
                   }}
                 />
               </div>
@@ -289,7 +289,7 @@ export function ProfilePage() {
                 value={experienceSummary}
                 onChange={(e) => setExperienceSummary(e.target.value)}
                 placeholder="Summarize your core projects, roles, and achievements..."
-                className="w-full rounded-xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
               />
             </div>
           </CardContent>

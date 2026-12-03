@@ -86,7 +86,7 @@ export function AppShell() {
     ) : (
       <span
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-        style={{ background: 'linear-gradient(135deg,#6C63FF,#A78BFA)' }}
+        style={{ background: 'linear-gradient(135deg,#2563EB,#0EA5E9)' }}
       >
         {initials}
       </span>
@@ -98,14 +98,14 @@ export function AppShell() {
   }
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between" style={{ background: 'linear-gradient(180deg,#0D1326 0%,#0A0F1E 100%)' }}>
+    <div className="flex h-full flex-col justify-between" style={{ background: 'linear-gradient(180deg,#0E1117 0%,#090B10 100%)' }}>
       {/* Logo */}
       <div>
         <div className="flex items-center justify-between px-5 h-16 border-b border-white/[0.07]">
           <div className="flex items-center gap-3">
             <span
               className="flex h-9 w-9 items-center justify-center rounded-xl"
-              style={{ background: 'linear-gradient(135deg,#6C63FF,#A78BFA)', boxShadow: '0 4px 14px rgba(108,99,255,0.4)' }}
+              style={{ background: 'linear-gradient(135deg,#2563EB,#0EA5E9)', boxShadow: '0 4px 14px rgba(37,99,235,0.35)' }}
             >
               <Compass className="h-4.5 w-4.5 text-white" />
             </span>
@@ -130,16 +130,16 @@ export function AppShell() {
         <div className="mx-4 mt-4 mb-2">
           <div
             className="flex items-center gap-2 rounded-xl px-3 py-2.5"
-            style={{ background: 'linear-gradient(135deg,rgba(108,99,255,0.18),rgba(167,139,250,0.08))', border: '1px solid rgba(108,99,255,0.25)' }}
+            style={{ background: 'linear-gradient(135deg,rgba(37,99,235,0.16),rgba(16,185,129,0.08))', border: '1px solid rgba(59,130,246,0.22)' }}
           >
-            <Zap className="h-3.5 w-3.5 text-violet-400" />
-            <span className="text-xs font-medium text-violet-300">AI-Powered Platform</span>
+            <Zap className="h-3.5 w-3.5 text-sky-400" />
+            <span className="text-xs font-medium text-sky-300">AI-Powered Platform</span>
           </div>
         </div>
 
         {/* Nav items */}
         <nav className="px-3 pb-3 space-y-0.5">
-          <p className="px-3 pb-1.5 pt-3 text-[10px] font-semibold text-slate-600 uppercase tracking-widest">
+          <p className="px-3 pb-1.5 pt-3 text-[10px] font-semibold text-slate-500 uppercase tracking-widest">
             {isAdmin ? 'Administration' : 'Workspace'}
           </p>
           {(isAdmin ? adminNavItems : userNavItems).map((item) => {
@@ -157,14 +157,14 @@ export function AppShell() {
                 className={cn(
                   'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
                   activeMatch
-                    ? 'bg-[#6C63FF]/20 text-white border border-[#6C63FF]/30 shadow-[0_0_12px_rgba(108,99,255,0.15)]'
-                    : 'text-slate-400 hover:bg-white/6 hover:text-slate-200 border border-transparent'
+                    ? 'bg-blue-500/15 text-white border border-blue-500/25 shadow-[0_0_12px_rgba(37,99,235,0.14)]'
+                    : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100 border border-transparent'
                 )}
               >
-                <Icon className={cn('h-4 w-4 shrink-0', activeMatch ? 'text-violet-400' : 'text-slate-500')} />
+                <Icon className={cn('h-4 w-4 shrink-0', activeMatch ? 'text-blue-400' : 'text-slate-500')} />
                 <span>{item.label}</span>
                 {activeMatch && (
-                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-violet-400 shadow-[0_0_6px_rgba(167,139,250,0.8)]" />
+                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-400 shadow-[0_0_6px_rgba(96,165,250,0.8)]" />
                 )}
               </NavLink>
             );
@@ -195,7 +195,7 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-screen flex" style={{ background: '#0A0F1E' }}>
+    <div className="min-h-screen flex" style={{ background: '#090B10' }}>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 border-r border-white/[0.06]">
         <div className="sticky top-0 h-screen overflow-y-auto">{navContent}</div>
@@ -217,7 +217,7 @@ export function AppShell() {
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 h-16 border-b border-white/[0.06] bg-[#0A0F1E]/90 backdrop-blur-xl px-4 sm:px-8 flex items-center justify-between">
+        <header className="sticky top-0 z-30 h-16 border-b border-white/[0.06] bg-[#090B10]/90 backdrop-blur-xl px-4 sm:px-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button
               type="button"

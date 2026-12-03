@@ -36,12 +36,12 @@ import { api, getErrorMessage } from '@/lib/api';
 import type { DashboardResponse } from '@/types';
 
 const kpiConfig = [
-  { key: 'totalJobs',           label: 'Jobs Found',    icon: Search,       gradient: 'from-violet-500/20 to-purple-500/10', iconBg: 'bg-violet-500/15', iconColor: 'text-violet-400' },
-  { key: 'matchingJobs',        label: 'AI Matches',    icon: Sparkles,     gradient: 'from-blue-500/20 to-cyan-500/10',    iconBg: 'bg-blue-500/15',   iconColor: 'text-blue-400' },
-  { key: 'totalApplications',   label: 'Applications',  icon: Briefcase,    gradient: 'from-indigo-500/20 to-blue-500/10', iconBg: 'bg-indigo-500/15', iconColor: 'text-indigo-400' },
-  { key: 'interviewsScheduled', label: 'Interviews',    icon: Calendar,     gradient: 'from-amber-500/20 to-orange-500/10',iconBg: 'bg-amber-500/15',  iconColor: 'text-amber-400' },
-  { key: 'selectedCount',       label: 'Selected',      icon: CheckCircle2, gradient: 'from-emerald-500/20 to-teal-500/10',iconBg: 'bg-emerald-500/15',iconColor: 'text-emerald-400' },
-  { key: 'rejectedCount',       label: 'Rejected',      icon: XCircle,      gradient: 'from-rose-500/20 to-red-500/10',    iconBg: 'bg-rose-500/15',   iconColor: 'text-rose-400' },
+  { key: 'totalJobs',           label: 'Jobs Found',    icon: Search,       gradient: 'from-blue-500/15 to-sky-500/5',      iconBg: 'bg-blue-500/15',    iconColor: 'text-blue-400' },
+  { key: 'matchingJobs',        label: 'AI Matches',    icon: Sparkles,     gradient: 'from-cyan-500/15 to-teal-500/5',     iconBg: 'bg-cyan-500/15',    iconColor: 'text-cyan-400' },
+  { key: 'totalApplications',   label: 'Applications',  icon: Briefcase,    gradient: 'from-indigo-500/15 to-blue-500/5',   iconBg: 'bg-indigo-500/15',  iconColor: 'text-indigo-400' },
+  { key: 'interviewsScheduled', label: 'Interviews',    icon: Calendar,     gradient: 'from-amber-500/15 to-orange-500/5',  iconBg: 'bg-amber-500/15',   iconColor: 'text-amber-400' },
+  { key: 'selectedCount',       label: 'Selected',      icon: CheckCircle2, gradient: 'from-emerald-500/15 to-teal-500/5',  iconBg: 'bg-emerald-500/15', iconColor: 'text-emerald-400' },
+  { key: 'rejectedCount',       label: 'Rejected',      icon: XCircle,      gradient: 'from-rose-500/15 to-red-500/5',      iconBg: 'bg-rose-500/15',    iconColor: 'text-rose-400' },
 ];
 
 export function DashboardPage() {
@@ -58,7 +58,7 @@ export function DashboardPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-24 gap-3 text-slate-500">
-        <Loader2 className="h-5 w-5 animate-spin text-violet-500" />
+        <Loader2 className="h-5 w-5 animate-spin text-blue-500" />
         <span className="text-sm">Loading dashboard analytics...</span>
       </div>
     );
@@ -74,21 +74,21 @@ export function DashboardPage() {
       <div
         className="relative rounded-3xl overflow-hidden p-8 sm:p-10"
         style={{
-          background: 'linear-gradient(135deg, #0D1326 0%, #111827 50%, #0F172A 100%)',
-          border: '1px solid rgba(108,99,255,0.2)',
+          background: 'linear-gradient(135deg, #0E1117 0%, #131722 55%, #0F172A 100%)',
+          border: '1px solid rgba(59,130,246,0.22)',
           boxShadow: '0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05)',
         }}
       >
         {/* Glow blobs */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full blur-3xl opacity-25"
-          style={{ background: 'radial-gradient(circle, #6C63FF, transparent)' }}
+          className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full blur-3xl opacity-20"
+          style={{ background: 'radial-gradient(circle, #2563EB, transparent)' }}
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-10 left-1/3 h-48 w-48 rounded-full blur-3xl opacity-15"
-          style={{ background: 'radial-gradient(circle, #A78BFA, transparent)' }}
+          style={{ background: 'radial-gradient(circle, #10B981, transparent)' }}
         />
 
         {/* Grid pattern */}
@@ -103,12 +103,12 @@ export function DashboardPage() {
 
         <div className="relative flex flex-wrap items-center justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/25 bg-violet-500/10 px-3 py-1 mb-4">
-              <TrendingUp className="h-3 w-3 text-violet-400" />
-              <span className="text-xs font-medium text-violet-300">Career Overview</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-1 mb-4">
+              <TrendingUp className="h-3 w-3 text-blue-400" />
+              <span className="text-xs font-medium text-blue-300">Career Overview</span>
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-white">
-              Welcome back, <span style={{ background: 'linear-gradient(135deg,#A78BFA,#F472B6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>{user?.name}</span> 👋
+              Welcome back, <span style={{ background: 'linear-gradient(135deg,#F8FAFC,#60A5FA,#34D399)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>{user?.name}</span>
             </h1>
             <p className="mt-2 text-sm text-slate-400 max-w-md">
               Track your job discovery, application pipeline, and upcoming interview reminders — all powered by AI.
@@ -161,14 +161,14 @@ export function DashboardPage() {
       {/* Readiness & Skill-Matched Jobs Row */}
       {data.profileReadiness && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <Card className="lg:col-span-5 border-violet-500/20">
+          <Card className="lg:col-span-5 border-blue-500/20">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <UserCheck className="h-4 w-4 text-violet-400" />
+                  <UserCheck className="h-4 w-4 text-blue-400" />
                   Career Profile Readiness
                 </CardTitle>
-                <Badge variant="violet">{data.profileReadiness.score}% Ready</Badge>
+                <Badge variant="blue">{data.profileReadiness.score}% Ready</Badge>
               </div>
               <CardDescription>
                 Upload your resume once to auto-fill skills and unlock job matches.
@@ -180,7 +180,7 @@ export function DashboardPage() {
                   className="h-full rounded-full transition-all duration-300"
                   style={{
                     width: `${data.profileReadiness.score}%`,
-                    background: 'linear-gradient(90deg, #6C63FF, #34D399)',
+                    background: 'linear-gradient(90deg, #2563EB, #10B981)',
                   }}
                 />
               </div>
@@ -229,7 +229,7 @@ export function DashboardPage() {
               </div>
               <Link
                 to="/jobs"
-                className="inline-flex items-center gap-1 text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors"
               >
                 Explore all <ArrowRight className="h-3 w-3" />
               </Link>
@@ -237,7 +237,7 @@ export function DashboardPage() {
             <CardContent>
               {!data.recommendedJobs || data.recommendedJobs.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center space-y-3">
-                  <FileText className="mx-auto h-6 w-6 text-violet-400" />
+                  <FileText className="mx-auto h-6 w-6 text-blue-400" />
                   <p className="text-xs text-slate-400">
                     Upload your PDF resume or add skills in My Profile to see personalized job matches here.
                   </p>
@@ -253,7 +253,7 @@ export function DashboardPage() {
                     <Link
                       key={job.id}
                       to={`/jobs/${job.id}`}
-                      className="block rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 hover:border-violet-500/35 hover:bg-white/[0.04] transition-all"
+                      className="block rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 hover:border-blue-500/35 hover:bg-white/[0.04] transition-all"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-sm font-semibold text-white line-clamp-1">{job.title}</p>
@@ -290,7 +290,7 @@ export function DashboardPage() {
         <Card className="lg:col-span-7">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-violet-400" />
+              <TrendingUp className="h-4 w-4 text-blue-400" />
               Monthly Activity
             </CardTitle>
             <CardDescription>Applications submitted and interviews scheduled over the last 6 months.</CardDescription>
@@ -302,12 +302,12 @@ export function DashboardPage() {
                 <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  contentStyle={{ background: '#131C2E', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#F1F5F9' }}
-                  cursor={{ fill: 'rgba(108,99,255,0.08)' }}
+                  contentStyle={{ background: '#131722', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#F8FAFC' }}
+                  cursor={{ fill: 'rgba(59,130,246,0.08)' }}
                 />
                 <Legend wrapperStyle={{ color: '#94A3B8', fontSize: '12px' }} />
-                <Bar dataKey="applications" name="Applications" fill="#6C63FF" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="interviews" name="Interviews" fill="#A78BFA" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="applications" name="Applications" fill="#3B82F6" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="interviews" name="Interviews" fill="#10B981" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -323,7 +323,7 @@ export function DashboardPage() {
               </CardTitle>
               <Link
                 to="/interview-prep"
-                className="inline-flex items-center gap-1 text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors"
               >
                 View all <ArrowRight className="h-3 w-3" />
               </Link>
@@ -354,12 +354,12 @@ export function DashboardPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <CardTitle className="flex items-center gap-2 text-sm">
-                <Bell className="h-4 w-4 text-violet-400" />
+                <Bell className="h-4 w-4 text-blue-400" />
                 Recent Alerts
               </CardTitle>
               <Link
                 to="/notifications"
-                className="inline-flex items-center gap-1 text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors"
               >
                 View all <ArrowRight className="h-3 w-3" />
               </Link>

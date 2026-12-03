@@ -7,9 +7,9 @@ export function AdminRoute() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F6F8FB]">
-        <div className="flex items-center gap-2.5 text-sm text-slate-600">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+      <div className="min-h-screen flex items-center justify-center bg-[#090B10]">
+        <div className="flex items-center gap-2.5 text-sm text-slate-400">
+          <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
           <span>Verifying admin access...</span>
         </div>
       </div>

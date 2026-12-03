@@ -384,7 +384,7 @@ export function ApplicationsPage() {
                             status: e.target.value as ApplicationStatus,
                           })
                         }
-                        className="rounded-lg border border-white/[0.12] bg-[#162035] px-2.5 py-1 text-xs font-medium text-slate-200 focus:border-violet-500 focus:outline-none"
+                        className="rounded-lg border border-white/[0.12] bg-[#181D2A] px-2.5 py-1 text-xs font-medium text-slate-200 focus:border-blue-500 focus:outline-none"
                       >
                         {STATUSES.map((s) => (
                           <option key={s} value={s}>
@@ -407,7 +407,7 @@ export function ApplicationsPage() {
                           onClick={() => openPolishModal(app)}
                           title="Draft / Polish Cover Letter or Follow-Up Email"
                         >
-                          <Mail className="h-3.5 w-3.5 text-violet-400" />
+                          <Mail className="h-3.5 w-3.5 text-blue-400" />
                           Email Polish
                         </Button>
                         {app.applyUrl && (
@@ -448,7 +448,7 @@ export function ApplicationsPage() {
                 </div>
                 <div className="space-y-2.5">
                   {colItems.map((app) => (
-                    <Card key={app.id} className="p-3.5 space-y-2 bg-[#162035] border-white/[0.08]">
+                    <Card key={app.id} className="p-3.5 space-y-2 bg-[#181D2A] border-white/[0.08]">
                       <div>
                         <p className="text-sm font-semibold text-white">{app.roleTitle}</p>
                         <p className="text-xs text-slate-400">{app.company}</p>
@@ -461,7 +461,7 @@ export function ApplicationsPage() {
                             status: e.target.value as ApplicationStatus,
                           })
                         }
-                        className="w-full rounded-lg border border-white/[0.12] bg-[#0E1526] px-2 py-1 text-xs text-slate-200"
+                        className="w-full rounded-lg border border-white/[0.12] bg-[#0E1117] px-2 py-1 text-xs text-slate-200"
                       >
                         {STATUSES.map((s) => (
                           <option key={s} value={s}>
@@ -521,7 +521,7 @@ export function ApplicationsPage() {
                       id="status"
                       value={status}
                       onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
-                      className="flex h-10 w-full rounded-xl border border-white/[0.12] bg-[#162035] px-3 text-sm text-white"
+                      className="flex h-10 w-full rounded-xl border border-white/[0.12] bg-[#181D2A] px-3 text-sm text-white"
                     >
                       {STATUSES.map((s) => (
                         <option key={s} value={s}>
@@ -626,7 +626,7 @@ export function ApplicationsPage() {
                           : polishTarget.followUpDraft ?? ''
                       );
                     }}
-                    className="flex h-10 w-full rounded-xl border border-white/[0.12] bg-[#162035] px-3 text-sm text-white"
+                    className="flex h-10 w-full rounded-xl border border-white/[0.12] bg-[#181D2A] px-3 text-sm text-white"
                   >
                     <option value="cover_letter">Cover Letter</option>
                     <option value="follow_up">Follow-Up Email</option>
@@ -641,7 +641,7 @@ export function ApplicationsPage() {
                         e.target.value as 'professional' | 'concise' | 'enthusiastic'
                       )
                     }
-                    className="flex h-10 w-full rounded-xl border border-white/[0.12] bg-[#162035] px-3 text-sm text-white"
+                    className="flex h-10 w-full rounded-xl border border-white/[0.12] bg-[#181D2A] px-3 text-sm text-white"
                   >
                     <option value="professional">Professional</option>
                     <option value="concise">Concise</option>
@@ -657,7 +657,7 @@ export function ApplicationsPage() {
                   value={existingDraft}
                   onChange={(e) => setExistingDraft(e.target.value)}
                   placeholder="Leave blank to generate a fresh tailored draft, or paste your rough draft to polish..."
-                  className="w-full rounded-xl border border-white/[0.12] bg-[#0E1526] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
+                  className="w-full rounded-xl border border-white/[0.12] bg-[#0E1117] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
                 />
               </div>
 
@@ -681,9 +681,9 @@ export function ApplicationsPage() {
               </Button>
 
               {polishResult && (
-                <div className="space-y-3 rounded-2xl border border-violet-500/30 bg-violet-950/20 p-4">
+                <div className="space-y-3 rounded-2xl border border-blue-500/30 bg-blue-950/20 p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-violet-300">
+                    <p className="text-xs font-semibold text-sky-300">
                       Subject: {polishResult.subject}
                     </p>
                     <Button variant="secondary" size="sm" onClick={copyDraft}>

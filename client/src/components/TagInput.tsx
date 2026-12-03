@@ -52,13 +52,13 @@ export function TagInput({ values, onChange, placeholder }: TagInputProps) {
           {values.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/15 px-3 py-1 text-xs font-medium text-violet-300"
+              className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/12 px-3 py-1 text-xs font-medium text-blue-300"
             >
               {tag}
               <button
                 type="button"
                 onClick={() => removeTag(tag)}
-                className="rounded-full p-0.5 hover:bg-violet-500/20 text-violet-400 hover:text-white cursor-pointer transition-colors"
+                className="rounded-full p-0.5 hover:bg-blue-500/25 text-blue-400 hover:text-white cursor-pointer transition-colors"
                 aria-label={`Remove ${tag}`}
               >
                 <X className="h-3 w-3" />

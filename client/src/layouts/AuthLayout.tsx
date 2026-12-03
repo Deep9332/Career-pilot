@@ -18,18 +18,18 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (
     <div
       className="min-h-screen flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #0A0F1E 0%, #0D1326 100%)' }}
+      style={{ background: 'linear-gradient(180deg, #090B10 0%, #0E1117 100%)' }}
     >
       {/* Ambient background glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[500px] w-[600px] rounded-full blur-3xl opacity-20"
-        style={{ background: 'radial-gradient(circle, #6C63FF 0%, transparent 70%)' }}
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[500px] w-[600px] rounded-full blur-3xl opacity-15"
+        style={{ background: 'radial-gradient(circle, #2563EB 0%, transparent 70%)' }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-1/4 h-80 w-80 rounded-full blur-3xl opacity-15"
-        style={{ background: 'radial-gradient(circle, #A78BFA 0%, transparent 70%)' }}
+        className="pointer-events-none absolute bottom-0 right-1/4 h-80 w-80 rounded-full blur-3xl opacity-12"
+        style={{ background: 'radial-gradient(circle, #10B981 0%, transparent 70%)' }}
       />
 
       {/* Grid pattern overlay */}
@@ -49,15 +49,15 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
           <span
             className="flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-lg"
             style={{
-              background: 'linear-gradient(135deg,#6C63FF,#A78BFA)',
-              boxShadow: '0 8px 24px rgba(108,99,255,0.4)',
+              background: 'linear-gradient(135deg,#2563EB,#0EA5E9)',
+              boxShadow: '0 8px 24px rgba(37,99,235,0.35)',
             }}
           >
             <Compass className="h-6 w-6" />
           </span>
           <div className="text-left">
             <span className="text-xl font-bold tracking-tight text-white block">CareerPilot</span>
-            <span className="text-xs text-violet-400 font-medium">Smart Career &amp; AI Platform</span>
+            <span className="text-xs text-sky-400 font-medium">Smart Career &amp; AI Platform</span>
           </div>
         </div>
       </div>
@@ -65,9 +65,9 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
       {/* Centered Auth Card */}
       <div className="relative z-10 w-full max-w-md my-auto">
         <div
-          className="rounded-3xl p-7 sm:p-8 border border-white/[0.08] shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+          className="rounded-3xl p-7 sm:p-8 border border-white/[0.08] shadow-[0_20px_60px_rgba(0,0,0,0.55)]"
           style={{
-            background: 'rgba(19, 28, 46, 0.75)',
+            background: 'rgba(19, 23, 34, 0.85)',
             backdropFilter: 'blur(20px)',
             WebkitBackdropFilter: 'blur(20px)',
           }}
@@ -91,7 +91,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
                 key={badge.label}
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-xs text-slate-400 font-medium hover:text-slate-200 transition-colors"
               >
-                <Icon className="h-3 w-3 text-violet-400" />
+                <Icon className="h-3 w-3 text-blue-400" />
                 {badge.label}
               </span>
             );

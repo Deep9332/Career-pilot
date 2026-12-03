@@ -110,7 +110,7 @@ export function LoginPage() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="password" className="mb-0">Password</Label>
-            <Link to="/forgot-password" className="text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors">
+            <Link to="/forgot-password" className="text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors">
               Forgot password?
             </Link>
           </div>
@@ -155,7 +155,7 @@ export function LoginPage() {
 
       <p className="mt-6 text-center text-xs text-slate-400">
         New to CareerPilot?{' '}
-        <Link to="/register" className="font-semibold text-violet-400 hover:text-violet-300 transition-colors">
+        <Link to="/register" className="font-semibold text-blue-400 hover:text-blue-300 transition-colors">
           Create an account
         </Link>
       </p>

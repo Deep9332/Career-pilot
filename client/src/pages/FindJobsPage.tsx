@@ -164,7 +164,7 @@ export function FindJobsPage() {
         <div className="flex items-center gap-2.5">
           <Link to="/resume-analyzer">
             <Button variant="outline" size="sm">
-              <FileText className="h-4 w-4 text-violet-400" />
+              <FileText className="h-4 w-4 text-blue-400" />
               {candidateSkills.length > 0 ? 'Update Resume' : 'Upload Resume'}
             </Button>
           </Link>
@@ -189,18 +189,18 @@ export function FindJobsPage() {
       )}
 
       {/* Active Resume / Profile Skills Banner */}
-      <Card className="border-violet-500/20 bg-gradient-to-r from-[#131C2E] to-[#111827]">
+      <Card className="border-blue-500/20 bg-gradient-to-r from-[#131722] to-[#0E1117]">
         <CardContent className="py-4">
           {candidateSkills.length > 0 ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300">
-                  <Sparkles className="h-3.5 w-3.5 text-violet-400" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300">
+                  <Sparkles className="h-3.5 w-3.5 text-blue-400" />
                   Auto-matching {candidateSkills.length} skill(s)
                   {matchingContext?.activeResumeName ? ` from ${matchingContext.activeResumeName}` : ''}:
                 </span>
                 {candidateSkills.slice(0, 8).map((skill) => (
-                  <Badge key={skill} variant="violet">
+                  <Badge key={skill} variant="blue">
                     {skill}
                   </Badge>
                 ))}
@@ -212,7 +212,7 @@ export function FindJobsPage() {
               </div>
               <Link
                 to="/profile"
-                className="text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors"
+                className="text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors"
               >
                 Edit skills →
               </Link>
@@ -224,7 +224,7 @@ export function FindJobsPage() {
               </p>
               <Link to="/resume-analyzer">
                 <Button size="sm" variant="secondary">
-                  <Sparkles className="h-3.5 w-3.5 text-violet-400" />
+                  <Sparkles className="h-3.5 w-3.5 text-blue-400" />
                   Upload Resume to Auto-Match
                 </Button>
               </Link>
@@ -286,7 +286,7 @@ export function FindJobsPage() {
                     }}
                     className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                       workMode === mode
-                        ? 'bg-[#6C63FF] text-white'
+                        ? 'bg-blue-600 text-white'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
@@ -303,7 +303,7 @@ export function FindJobsPage() {
                     setSortMode(e.target.value as 'best_match' | 'newest');
                     setPage(1);
                   }}
-                  className="h-8 rounded-lg border border-white/12 bg-[#0F172A] px-2.5 text-xs text-slate-200 focus:border-[#6C63FF] focus:outline-none"
+                  className="h-8 rounded-lg border border-white/12 bg-[#131722] px-2.5 text-xs text-slate-200 focus:border-blue-500 focus:outline-none"
                 >
                   <option value="best_match">Sort: Best Skill Match</option>
                   <option value="newest">Sort: Newest First</option>
@@ -342,7 +342,7 @@ export function FindJobsPage() {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-16 gap-3 text-sm text-slate-400">
-          <Loader2 className="h-5 w-5 animate-spin text-violet-400" />
+          <Loader2 className="h-5 w-5 animate-spin text-blue-400" />
           <span>Finding matching jobs...</span>
         </div>
       ) : error ? (
@@ -424,7 +424,7 @@ export function FindJobsPage() {
                         >
                           {job.isSaved ? (
                             <>
-                              <BookmarkCheck className="h-4 w-4 text-violet-400" />
+                              <BookmarkCheck className="h-4 w-4 text-blue-400" />
                               Saved
                             </>
                           ) : (

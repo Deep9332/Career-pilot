@@ -198,13 +198,13 @@ export function InboxPage() {
                 </div>
               ) : emails.length === 0 ? (
                 <div className="text-center py-10 text-sm text-slate-500">
-                  No incoming emails yet. Use the form on the left (or SendGrid Inbound webhook <code className="text-xs bg-slate-100 px-1 py-0.5 rounded">/api/emails/inbound</code>) to receive messages.
+                  No incoming emails yet. Use the form on the left (or SendGrid Inbound webhook <code className="text-xs bg-white/10 text-sky-300 px-1.5 py-0.5 rounded">/api/emails/inbound</code>) to receive messages.
                 </div>
               ) : (
                 emails.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-2xl border border-white/[0.08] bg-[#162035] p-5 space-y-3 shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
+                    className="rounded-2xl border border-white/[0.08] bg-[#181D2A] p-5 space-y-3 shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
@@ -240,7 +240,7 @@ export function InboxPage() {
                       </div>
                     </div>
 
-                    <p className="text-sm text-slate-200 whitespace-pre-wrap rounded-xl bg-[#0E1526] p-3.5 border border-white/[0.08] leading-relaxed">
+                    <p className="text-sm text-slate-200 whitespace-pre-wrap rounded-xl bg-[#0E1117] p-3.5 border border-white/[0.08] leading-relaxed">
                       {item.body}
                     </p>
 
