@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
+    "compile": "tsc",
     "build": "npx prisma db push --accept-data-loss && tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
