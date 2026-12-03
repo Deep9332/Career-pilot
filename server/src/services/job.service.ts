@@ -13,8 +13,125 @@ export interface ListJobsParams {
   workMode?: string;
   savedOnly?: boolean;
   matchPreferences?: boolean;
+  recommendedOnly?: boolean;
+  sort?: 'newest' | 'best_match';
   page: number;
   limit: number;
+}
+
+function escapeSkillRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesToken(haystack: string, skill: string): boolean {
+  const clean = skill.trim();
+  if (!clean) return false;
+  if (clean.length <= 3 || clean.includes('+') || clean.includes('#') || clean.includes('.')) {
+    return new RegExp(`(^|[^a-z0-9])${escapeSkillRegex(clean)}($|[^a-z0-9])`, 'i').test(haystack);
+  }
+  return haystack.toLowerCase().includes(clean.toLowerCase());
+}
+
+/** Merges profile and active-resume skills deduplicated case-insensitively. */
+export async function getCandidateMatchingContext(userId: string) {
+  const [profile, activeResume] = await Promise.all([
+    prisma.profile.findUnique({
+      where: { userId },
+      select: { skills: true, preferredRoles: true, preferredLocations: true },
+    }),
+    prisma.resume.findFirst({
+      where: { userId },
+      orderBy: [{ isActive: 'desc' }, { createdAt: 'desc' }],
+      select: { id: true, fileName: true, extractedSkills: true },
+    }),
+  ]);
+
+  const seen = new Set<string>();
+  const candidateSkills: string[] = [];
+  for (const s of [...(profile?.skills ?? []), ...(activeResume?.extractedSkills ?? [])]) {
+    const trimmed = s.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      candidateSkills.push(trimmed);
+    }
+  }
+
+  return {
+    candidateSkills,
+    preferredRoles: profile?.preferredRoles ?? [],
+    preferredLocations: profile?.preferredLocations ?? [],
+    activeResumeName: activeResume?.fileName ?? null,
+  };
+}
+
+/** Computes instant deterministic skill overlap & compatibility score for a job card. */
+export function scoreJobAgainstCandidate(
+  job: {
+    title: string;
+    location: string;
+    description: string;
+    requiredSkills: string[];
+  },
+  context: {
+    candidateSkills: string[];
+    preferredRoles: string[];
+    preferredLocations: string[];
+  }
+) {
+  const { candidateSkills, preferredRoles, preferredLocations } = context;
+  const tagsLower = job.requiredSkills.map((s) => s.toLowerCase());
+  const titleLower = job.title.toLowerCase();
+  const titleAndTags = `${job.title} ${job.requiredSkills.join(' ')}`;
+  const fullHaystack = `${titleAndTags} ${job.description}`;
+
+  const matchedSkills: string[] = [];
+  let titleOrTagHits = 0;
+
+  for (const skill of candidateSkills) {
+    if (matchesToken(fullHaystack, skill)) {
+      matchedSkills.push(skill);
+      if (
+        tagsLower.some((t) => t === skill.toLowerCase()) ||
+        matchesToken(titleAndTags, skill)
+      ) {
+        titleOrTagHits++;
+      }
+    }
+  }
+
+  const roleMatched = preferredRoles.some((role) => {
+    const words = role
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w.length >= 3);
+    return (
+      titleLower.includes(role.toLowerCase()) ||
+      (words.length > 0 && words.every((w) => titleLower.includes(w)))
+    );
+  });
+
+  const locLower = job.location.toLowerCase();
+  const locationMatched = preferredLocations.some((loc) =>
+    locLower.includes(loc.toLowerCase())
+  );
+
+  let skillMatchScore = 0;
+  if (matchedSkills.length > 0 || roleMatched) {
+    const denominator = Math.max(3, Math.min(job.requiredSkills.length || 5, 7));
+    const skillRatio = Math.min(1, (matchedSkills.length + titleOrTagHits * 0.5) / denominator);
+    skillMatchScore = Math.round(
+      Math.min(98, 28 + skillRatio * 55 + (roleMatched ? 12 : 0) + (locationMatched ? 5 : 0))
+    );
+  }
+
+  return {
+    matchedSkills,
+    skillMatchScore,
+    roleMatched,
+    locationMatched,
+  };
 }
 
 /** Syncs jobs from the active legal Job API adapter, deduplicates via (source, externalId), and logs result. */
@@ -117,7 +234,7 @@ export async function syncJobsFromSource(params: {
   }
 }
 
-/** Lists active jobs with search/location/preference filters, SavedJob flags, and cached match scores. */
+/** Lists active jobs with instant resume/profile skill matching, ranking, and SavedJob flags. */
 export async function listJobsForUser(userId: string, params: ListJobsParams) {
   const where: Prisma.JobWhereInput = {
     isActive: true,
@@ -132,6 +249,7 @@ export async function listJobsForUser(userId: string, params: ListJobsParams) {
         { title: { contains: q, mode: 'insensitive' } },
         { company: { contains: q, mode: 'insensitive' } },
         { description: { contains: q, mode: 'insensitive' } },
+        { requiredSkills: { has: q } },
       ],
     });
   }
@@ -154,38 +272,97 @@ export async function listJobsForUser(userId: string, params: ListJobsParams) {
     });
   }
 
-  if (params.matchPreferences) {
-    const profile = await prisma.profile.findUnique({
-      where: { userId },
-      select: { preferredRoles: true, preferredLocations: true, skills: true },
-    });
-
-    const roleTerms = profile?.preferredRoles ?? [];
-    const locTerms = profile?.preferredLocations ?? [];
-    const skillTerms = profile?.skills ?? [];
-
-    const prefOr: Prisma.JobWhereInput[] = [];
-    for (const role of roleTerms) {
-      prefOr.push({ title: { contains: role, mode: 'insensitive' } });
-    }
-    for (const loc of locTerms) {
-      prefOr.push({ location: { contains: loc, mode: 'insensitive' } });
-    }
-    if (skillTerms.length > 0) {
-      prefOr.push({ requiredSkills: { hasSome: skillTerms } });
-    }
-
-    if (prefOr.length > 0) {
-      andConditions.push({ OR: prefOr });
-    }
-  }
-
   if (andConditions.length > 0) {
     where.AND = andConditions;
   }
 
-  const skip = (params.page - 1) * params.limit;
+  const context = await getCandidateMatchingContext(userId);
+  const useSkillFiltering = Boolean(params.recommendedOnly || params.matchPreferences);
+  const sortByMatch = params.sort === 'best_match' || useSkillFiltering;
+  const hasCandidateCriteria =
+    context.candidateSkills.length > 0 || context.preferredRoles.length > 0;
 
+  const nowMs = Date.now();
+  const oneDayMs = 24 * 60 * 60 * 1000;
+
+  // When skill-based ranking/filtering is active (and user has skills/roles), score in memory for case-insensitive matching
+  if (sortByMatch || hasCandidateCriteria) {
+    const allMatchingWhere = await prisma.job.findMany({
+      where,
+      take: 250,
+      orderBy: [{ postedAt: 'desc' }, { fetchedAt: 'desc' }],
+      include: {
+        savedBy: {
+          where: { userId },
+          select: { id: true },
+        },
+        matches: {
+          where: { userId },
+          select: { matchScore: true, matchingSkills: true },
+        },
+      },
+    });
+
+    const scored = allMatchingWhere.map(({ savedBy, matches, ...job }) => {
+      const aiMatch = matches[0] ?? null;
+      const computed = hasCandidateCriteria
+        ? scoreJobAgainstCandidate(job, context)
+        : { matchedSkills: [], skillMatchScore: 0, roleMatched: false, locationMatched: false };
+
+      const effectiveScore =
+        aiMatch?.matchScore ?? (computed.skillMatchScore > 0 ? computed.skillMatchScore : null);
+      const matchedSkills =
+        aiMatch && aiMatch.matchingSkills.length > 0
+          ? aiMatch.matchingSkills
+          : computed.matchedSkills;
+
+      return {
+        ...job,
+        isSaved: savedBy.length > 0,
+        matchScore: effectiveScore,
+        matchSource: aiMatch ? ('ai' as const) : computed.skillMatchScore > 0 ? ('skills' as const) : null,
+        matchedSkills,
+        roleMatched: computed.roleMatched,
+        isNew: nowMs - job.fetchedAt.getTime() < oneDayMs,
+      };
+    });
+
+    const filtered = useSkillFiltering && hasCandidateCriteria
+      ? scored.filter((j) => j.matchedSkills.length > 0 || j.roleMatched || j.matchScore !== null)
+      : scored;
+
+    if (sortByMatch) {
+      filtered.sort((a, b) => {
+        const scoreDiff = (b.matchScore ?? -1) - (a.matchScore ?? -1);
+        if (scoreDiff !== 0) return scoreDiff;
+        const skillDiff = b.matchedSkills.length - a.matchedSkills.length;
+        if (skillDiff !== 0) return skillDiff;
+        return b.fetchedAt.getTime() - a.fetchedAt.getTime();
+      });
+    }
+
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / params.limit));
+    const safePage = Math.min(params.page, totalPages);
+    const skip = (safePage - 1) * params.limit;
+
+    return {
+      jobs: filtered.slice(skip, skip + params.limit).map(({ roleMatched: _r, ...rest }) => rest),
+      pagination: {
+        page: safePage,
+        limit: params.limit,
+        total,
+        totalPages,
+      },
+      matchingContext: {
+        candidateSkills: context.candidateSkills,
+        preferredRoles: context.preferredRoles,
+        activeResumeName: context.activeResumeName,
+      },
+    };
+  }
+
+  const skip = (params.page - 1) * params.limit;
   const [total, jobs] = await Promise.all([
     prisma.job.count({ where }),
     prisma.job.findMany({
@@ -200,20 +377,19 @@ export async function listJobsForUser(userId: string, params: ListJobsParams) {
         },
         matches: {
           where: { userId },
-          select: { matchScore: true },
+          select: { matchScore: true, matchingSkills: true },
         },
       },
     }),
   ]);
-
-  const nowMs = Date.now();
-  const oneDayMs = 24 * 60 * 60 * 1000;
 
   return {
     jobs: jobs.map(({ savedBy, matches, ...job }) => ({
       ...job,
       isSaved: savedBy.length > 0,
       matchScore: matches[0]?.matchScore ?? null,
+      matchSource: matches[0] ? ('ai' as const) : null,
+      matchedSkills: matches[0]?.matchingSkills ?? [],
       isNew: nowMs - job.fetchedAt.getTime() < oneDayMs,
     })),
     pagination: {
@@ -221,6 +397,11 @@ export async function listJobsForUser(userId: string, params: ListJobsParams) {
       limit: params.limit,
       total,
       totalPages: Math.max(1, Math.ceil(total / params.limit)),
+    },
+    matchingContext: {
+      candidateSkills: context.candidateSkills,
+      preferredRoles: context.preferredRoles,
+      activeResumeName: context.activeResumeName,
     },
   };
 }

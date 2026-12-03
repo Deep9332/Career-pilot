@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { CheckCircle2, FileText, Loader2, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { TagInput } from '@/components/TagInput';
 import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -105,19 +106,40 @@ export function ProfilePage() {
     return <Alert variant="error">{getErrorMessage(error, 'Failed to load profile.')}</Alert>;
   }
 
+  const isGoogleConnected = data?.connectedProviders?.includes('google') ?? false;
+  const userInitials = (data?.user.name || 'CP')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
+
+  const completionChecks = [
+    Boolean(name.trim()),
+    Boolean(headline.trim()),
+    Boolean(location.trim()),
+    skills.length > 0,
+    preferredRoles.length > 0,
+    Boolean(data?.activeResume),
+  ];
+  const completionPct = Math.round(
+    (completionChecks.filter(Boolean).length / completionChecks.length) * 100
+  );
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">My Profile</h1>
           <p className="text-sm text-slate-400">
-            Keep your skills and job preferences updated for accurate AI job matching.
+            Synced with your account and active resume for instant AI job matching.
           </p>
         </div>
         <div className="flex items-center gap-2.5">
-          <Link to="/dashboard">
+          <Link to="/resume-analyzer">
             <Button type="button" variant="outline" size="sm">
-              Skip to Dashboard →
+              <Sparkles className="h-4 w-4 text-violet-400" />
+              Auto-fill via Resume
             </Button>
           </Link>
           <Button type="submit" size="sm" disabled={mutation.isPending}>
@@ -132,6 +154,72 @@ export function ProfilePage() {
           </Button>
         </div>
       </div>
+
+      {/* Identity & Completeness Banner */}
+      <Card className="border-violet-500/20 bg-gradient-to-br from-[#131C2E] to-[#0F172A]">
+        <CardContent className="pt-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="flex items-center gap-4">
+              {data?.user.image ? (
+                <img
+                  src={data.user.image}
+                  alt={data.user.name}
+                  referrerPolicy="no-referrer"
+                  className="h-14 w-14 rounded-2xl object-cover border border-white/15 shadow-lg"
+                />
+              ) : (
+                <div
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-lg font-bold text-white shadow-lg"
+                  style={{ background: 'linear-gradient(135deg,#6C63FF,#A78BFA)' }}
+                >
+                  {userInitials}
+                </div>
+              )}
+
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-semibold text-white">{data?.user.name}</h2>
+                  {data?.user.emailVerified && (
+                    <Badge variant="emerald">
+                      <CheckCircle2 className="h-3 w-3 mr-1" />
+                      Verified
+                    </Badge>
+                  )}
+                  {isGoogleConnected && <Badge variant="violet">Google Connected</Badge>}
+                </div>
+                <p className="text-xs text-slate-400">{data?.user.email}</p>
+                {data?.activeResume && (
+                  <p className="inline-flex items-center gap-1.5 text-xs text-violet-300 pt-0.5">
+                    <FileText className="h-3.5 w-3.5" />
+                    Active resume: {data.activeResume.fileName} ({data.activeResume.extractedSkills.length} skills extracted)
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="w-full md:w-64 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-400 font-medium">Profile Completeness</span>
+                <span className="font-semibold text-violet-300">{completionPct}%</span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{
+                    width: `${completionPct}%`,
+                    background: 'linear-gradient(90deg, #6C63FF, #34D399)',
+                  }}
+                />
+              </div>
+              <p className="text-[11px] text-slate-500">
+                {completionPct === 100
+                  ? 'All set! Your profile is optimized for job matching.'
+                  : 'Upload your resume or add missing details to boost match accuracy.'}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {savedMessage && <Alert variant="success">{savedMessage}</Alert>}
       {mutation.isError && (

@@ -24,15 +24,17 @@ export const updateProfileSchema = z.object({
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 
-/** Fetches the authenticated user's profile, auto-creating one if missing. */
+/** Fetches the authenticated user's profile, connected auth providers, and active resume summary. */
 export async function getUserProfile(userId: string) {
-  const [user, profile] = await Promise.all([
+  const [user, profile, accounts, activeResume] = await Promise.all([
     prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: {
         id: true,
         name: true,
         email: true,
+        image: true,
+        emailVerified: true,
         role: true,
         isActive: true,
         createdAt: true,
@@ -43,9 +45,25 @@ export async function getUserProfile(userId: string) {
       update: {},
       create: { userId },
     }),
+    prisma.account.findMany({
+      where: { userId },
+      select: { providerId: true },
+    }),
+    prisma.resume.findFirst({
+      where: { userId, isActive: true },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        fileName: true,
+        extractedSkills: true,
+        updatedAt: true,
+      },
+    }),
   ]);
 
-  return { user, profile };
+  const connectedProviders = Array.from(new Set(accounts.map((a) => a.providerId)));
+
+  return { user, profile, connectedProviders, activeResume };
 }
 
 /** Updates user name and/or profile fields scoped strictly to the authenticated userId. */

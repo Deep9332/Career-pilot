@@ -57,11 +57,20 @@ export interface ProfileResponse {
     id: string;
     name: string;
     email: string;
+    image?: string | null;
+    emailVerified?: boolean;
     role: UserRole;
     isActive: boolean;
     createdAt: string;
   };
   profile: UserProfile;
+  connectedProviders?: string[];
+  activeResume?: {
+    id: string;
+    fileName: string;
+    extractedSkills: string[];
+    updatedAt: string;
+  } | null;
 }
 
 export interface ResumeItem {
@@ -96,6 +105,8 @@ export interface JobItem {
   fetchedAt: string;
   isSaved: boolean;
   matchScore: number | null;
+  matchSource?: 'ai' | 'skills' | null;
+  matchedSkills?: string[];
   isNew?: boolean;
 }
 
@@ -106,6 +117,11 @@ export interface JobsListResponse {
     limit: number;
     total: number;
     totalPages: number;
+  };
+  matchingContext?: {
+    candidateSkills: string[];
+    preferredRoles: string[];
+    activeResumeName: string | null;
   };
 }
 
@@ -264,6 +280,24 @@ export interface DashboardResponse {
     scheduledAt: string;
     status: InterviewStatus;
   }[];
+  recommendedJobs?: {
+    id: string;
+    title: string;
+    company: string;
+    location: string;
+    workMode: string | null;
+    salaryText: string | null;
+    matchScore: number;
+    matchedSkills: string[];
+  }[];
+  profileReadiness?: {
+    score: number;
+    hasResume: boolean;
+    activeResumeName: string | null;
+    skillsCount: number;
+    googleConnected: boolean;
+    hasApplications: boolean;
+  };
 }
 
 export interface AdminOverview {

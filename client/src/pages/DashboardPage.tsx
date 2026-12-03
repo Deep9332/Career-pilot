@@ -4,13 +4,17 @@ import {
   ArrowRight,
   Bell,
   Briefcase,
+  Building2,
   Calendar,
   CheckCircle2,
+  FileText,
   Loader2,
+  MapPin,
   Search,
   ShieldCheck,
   Sparkles,
   TrendingUp,
+  UserCheck,
   XCircle,
 } from 'lucide-react';
 import {
@@ -153,6 +157,132 @@ export function DashboardPage() {
           );
         })}
       </div>
+
+      {/* Readiness & Skill-Matched Jobs Row */}
+      {data.profileReadiness && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <Card className="lg:col-span-5 border-violet-500/20">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <UserCheck className="h-4 w-4 text-violet-400" />
+                  Career Profile Readiness
+                </CardTitle>
+                <Badge variant="violet">{data.profileReadiness.score}% Ready</Badge>
+              </div>
+              <CardDescription>
+                Upload your resume once to auto-fill skills and unlock job matches.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{
+                    width: `${data.profileReadiness.score}%`,
+                    background: 'linear-gradient(90deg, #6C63FF, #34D399)',
+                  }}
+                />
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2">
+                  <span className="text-slate-300">Account &amp; Identity</span>
+                  <Badge variant={data.profileReadiness.googleConnected ? 'emerald' : 'neutral'}>
+                    {data.profileReadiness.googleConnected ? 'Google Linked' : 'Active'}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2">
+                  <span className="text-slate-300 truncate pr-2">
+                    {data.profileReadiness.activeResumeName
+                      ? `Resume: ${data.profileReadiness.activeResumeName}`
+                      : 'PDF Resume'}
+                  </span>
+                  <Link to="/resume-analyzer">
+                    <Badge variant={data.profileReadiness.hasResume ? 'emerald' : 'amber'}>
+                      {data.profileReadiness.hasResume ? 'Uploaded' : 'Upload →'}
+                    </Badge>
+                  </Link>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2">
+                  <span className="text-slate-300">Synced Skills</span>
+                  <Link to="/profile">
+                    <Badge variant={data.profileReadiness.skillsCount > 0 ? 'emerald' : 'amber'}>
+                      {data.profileReadiness.skillsCount} Skills
+                    </Badge>
+                  </Link>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-7">
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div>
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <Sparkles className="h-4 w-4 text-emerald-400" />
+                  Top Skill-Matched Jobs
+                </CardTitle>
+                <CardDescription>
+                  Ranked automatically from your resume and profile skills.
+                </CardDescription>
+              </div>
+              <Link
+                to="/jobs"
+                className="inline-flex items-center gap-1 text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors"
+              >
+                Explore all <ArrowRight className="h-3 w-3" />
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {!data.recommendedJobs || data.recommendedJobs.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center space-y-3">
+                  <FileText className="mx-auto h-6 w-6 text-violet-400" />
+                  <p className="text-xs text-slate-400">
+                    Upload your PDF resume or add skills in My Profile to see personalized job matches here.
+                  </p>
+                  <Link to="/resume-analyzer">
+                    <Button size="sm" variant="secondary">
+                      Upload Resume →
+                    </Button>
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {data.recommendedJobs.map((job) => (
+                    <Link
+                      key={job.id}
+                      to={`/jobs/${job.id}`}
+                      className="block rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 hover:border-violet-500/35 hover:bg-white/[0.04] transition-all"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-semibold text-white line-clamp-1">{job.title}</p>
+                        <Badge variant="emerald">{job.matchScore}%</Badge>
+                      </div>
+                      <p className="mt-1 flex items-center gap-2 text-xs text-slate-400 truncate">
+                        <Building2 className="h-3 w-3 shrink-0 text-slate-500" />
+                        <span className="truncate">{job.company}</span>
+                        <span>·</span>
+                        <MapPin className="h-3 w-3 shrink-0 text-slate-500" />
+                        <span className="truncate">{job.location}</span>
+                      </p>
+                      {job.matchedSkills.length > 0 && (
+                        <div className="mt-2.5 flex flex-wrap gap-1">
+                          {job.matchedSkills.slice(0, 3).map((skill) => (
+                            <Badge key={skill} variant="neutral">
+                              {skill}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* Charts + Panels */}
       <div className="grid gap-6 lg:grid-cols-12">

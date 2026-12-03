@@ -19,6 +19,8 @@ export async function listJobsHandler(req: Request, res: Response, next: NextFun
       workMode: typeof q.workMode === 'string' ? q.workMode : undefined,
       savedOnly: q.savedOnly === true || q.savedOnly === 'true',
       matchPreferences: q.matchPreferences === true || q.matchPreferences === 'true',
+      recommendedOnly: q.recommendedOnly === true || q.recommendedOnly === 'true',
+      sort: q.sort === 'best_match' ? 'best_match' : 'newest',
       page: Number(q.page) || 1,
       limit: Number(q.limit) || 12,
     });

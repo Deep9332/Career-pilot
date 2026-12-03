@@ -1,7 +1,9 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -9,6 +11,7 @@ import {
   Lightbulb,
   Loader2,
   RefreshCw,
+  Search,
   Sparkles,
   ThumbsUp,
   Trash2,
@@ -52,15 +55,36 @@ export function ResumeAnalyzerPage() {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append('file', file);
-      const res = await api.post<{ resume: ResumeItem }>('/api/resume/upload', formData, {
+      const res = await api.post<{
+        resume: ResumeItem;
+        autoSynced?: {
+          addedSkillsCount: number;
+          updatedFields: string[];
+          analysisMode: 'ai' | 'keyword';
+        };
+      }>('/api/resume/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      return res.data.resume;
+      return res.data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       setUploadError(null);
-      setActionMessage({ type: 'success', text: 'Resume uploaded and text extracted.' });
+      const synced = data.autoSynced;
+      const skillCount = data.resume.extractedSkills.length;
+      const addedText =
+        synced && synced.addedSkillsCount > 0
+          ? ` Auto-synced ${synced.addedSkillsCount} skill(s) to My Profile & unlocked skill-matched jobs!`
+          : skillCount > 0
+            ? ' Skills synced with My Profile & matched jobs ready!'
+            : '';
+      setActionMessage({
+        type: 'success',
+        text: `Resume uploaded & analyzed (${skillCount} skills detected).${addedText}`,
+      });
       void queryClient.invalidateQueries({ queryKey: ['resumes'] });
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+      void queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (err) => {
       setUploadError(getErrorMessage(err, 'Failed to upload PDF resume.'));
@@ -69,15 +93,32 @@ export function ResumeAnalyzerPage() {
 
   const analyzeMutation = useMutation({
     mutationFn: async (resumeId: string) => {
-      const res = await api.post<{ resume: ResumeItem }>('/api/resume/analyze', {
+      const res = await api.post<{
+        resume: ResumeItem;
+        autoSynced?: {
+          addedSkillsCount: number;
+          updatedFields: string[];
+          analysisMode: 'ai' | 'keyword';
+        };
+      }>('/api/resume/analyze', {
         resumeId,
         targetRole: targetRole.trim() || undefined,
       });
-      return res.data.resume;
+      return res.data;
     },
-    onSuccess: () => {
-      setActionMessage({ type: 'success', text: 'Resume analysis completed.' });
+    onSuccess: (data) => {
+      const added = data.autoSynced?.addedSkillsCount ?? 0;
+      setActionMessage({
+        type: 'success',
+        text:
+          added > 0
+            ? `Resume analysis completed & synced ${added} new skill(s) to My Profile.`
+            : 'Resume analysis completed and synced with your profile.',
+      });
       void queryClient.invalidateQueries({ queryKey: ['resumes'] });
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+      void queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (err) => {
       setActionMessage({
@@ -178,7 +219,18 @@ export function ResumeAnalyzerPage() {
           {uploadError && <Alert variant="error">{uploadError}</Alert>}
           {actionMessage && (
             <Alert variant={actionMessage.type === 'error' ? 'error' : 'success'}>
-              {actionMessage.text}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span>{actionMessage.text}</span>
+                {actionMessage.type === 'success' && (
+                  <Link to="/jobs">
+                    <Button size="sm" variant="secondary">
+                      <Search className="h-3.5 w-3.5" />
+                      View Matching Jobs
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </Link>
+                )}
+              </div>
             </Alert>
           )}
 

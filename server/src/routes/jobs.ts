@@ -26,6 +26,8 @@ jobsRouter.get(
       workMode: z.string().optional(),
       savedOnly: z.enum(['true', 'false']).optional(),
       matchPreferences: z.enum(['true', 'false']).optional(),
+      recommendedOnly: z.enum(['true', 'false']).optional(),
+      sort: z.enum(['newest', 'best_match']).optional(),
       page: z.coerce.number().int().min(1).default(1),
       limit: z.coerce.number().int().min(1).max(50).default(12),
     }),

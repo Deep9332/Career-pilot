@@ -22,8 +22,8 @@ export async function uploadResumeHandler(req: Request, res: Response, next: Nex
     if (!req.file) {
       throw new AppError(400, 'FILE_REQUIRED', 'Please attach a PDF file in the "file" field');
     }
-    const resume = await uploadUserResume(req.user!.id, req.file);
-    res.status(201).json({ resume });
+    const result = await uploadUserResume(req.user!.id, req.file);
+    res.status(201).json(result);
   } catch (err) {
     next(err);
   }
@@ -32,8 +32,8 @@ export async function uploadResumeHandler(req: Request, res: Response, next: Nex
 export async function analyzeResumeHandler(req: Request, res: Response, next: NextFunction) {
   try {
     const body = req.body as { resumeId?: string; targetRole?: string };
-    const resume = await analyzeUserResume(req.user!.id, body);
-    res.json({ resume });
+    const result = await analyzeUserResume(req.user!.id, body);
+    res.json(result);
   } catch (err) {
     next(err);
   }
