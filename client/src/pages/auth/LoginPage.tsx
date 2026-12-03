@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Loader2, Lock, Mail } from 'lucide-react';
 import { AuthLayout } from '@/layouts/AuthLayout';
+import { GoogleSignInButton, getOAuthErrorMessage } from '@/components/GoogleSignInButton';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,8 +23,20 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { refreshUser } = useAuth();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(() =>
+    getOAuthErrorMessage(searchParams.get('error'), searchParams.get('error_description'))
+  );
+
+  useEffect(() => {
+    if (searchParams.has('error') || searchParams.has('error_description')) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('error');
+      nextParams.delete('error_description');
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const from = (location.state as { from?: string } | null)?.from;
 
@@ -126,6 +139,19 @@ export function LoginPage() {
           )}
         </Button>
       </form>
+
+      <div className="my-5 flex items-center gap-3">
+        <div className="h-px flex-1 bg-white/[0.08]" />
+        <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">or</span>
+        <div className="h-px flex-1 bg-white/[0.08]" />
+      </div>
+
+      <GoogleSignInButton
+        errorPath="/login"
+        disabled={isSubmitting}
+        onError={setServerError}
+        onClearError={() => setServerError(null)}
+      />
 
       <p className="mt-6 text-center text-xs text-slate-400">
         New to CareerPilot?{' '}

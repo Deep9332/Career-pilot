@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -60,6 +60,11 @@ export function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
+
+  useEffect(() => {
+    setAvatarLoadError(false);
+  }, [user?.image]);
 
   const pageTitle = routeTitles[location.pathname] ?? 'CareerPilot';
   const initials = (user?.name || 'CP')
@@ -68,6 +73,24 @@ export function AppShell() {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join('');
+
+  const avatarNode =
+    user?.image && !avatarLoadError ? (
+      <img
+        src={user.image}
+        alt={user.name || 'User avatar'}
+        referrerPolicy="no-referrer"
+        onError={() => setAvatarLoadError(true)}
+        className="h-8 w-8 shrink-0 rounded-full object-cover border border-white/15"
+      />
+    ) : (
+      <span
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+        style={{ background: 'linear-gradient(135deg,#6C63FF,#A78BFA)' }}
+      >
+        {initials}
+      </span>
+    );
 
   async function handleSignOut() {
     await signOut();
@@ -152,12 +175,7 @@ export function AppShell() {
       {/* User profile bottom */}
       <div className="p-3 border-t border-white/[0.07]">
         <div className="mb-3 flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/4 px-3 py-2.5">
-          <span
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-            style={{ background: 'linear-gradient(135deg,#6C63FF,#A78BFA)' }}
-          >
-            {initials}
-          </span>
+          {avatarNode}
           <div className="min-w-0">
             <p className="text-sm font-medium text-white truncate">{user?.name}</p>
             <p className="text-xs text-slate-500 truncate">{user?.email}</p>
@@ -217,12 +235,7 @@ export function AppShell() {
 
           <div className="flex items-center gap-3">
             <Badge variant={isAdmin ? 'violet' : 'neutral'}>{user?.role}</Badge>
-            <div
-              className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white"
-              style={{ background: 'linear-gradient(135deg,#6C63FF,#A78BFA)' }}
-            >
-              {initials}
-            </div>
+            {avatarNode}
           </div>
         </header>
 
