@@ -89,7 +89,7 @@ export async function classifyIncomingEmailWithAI(params: {
   }
 }
 
-/** Generates a tailored manual reply draft for the Admin Email Desk. */
+/** Generates a tailored manual reply draft for the Admin Email Desk with template fallback. */
 export async function draftAdminEmailReplyWithAI(params: {
   senderName?: string;
   senderEmail: string;
@@ -97,17 +97,36 @@ export async function draftAdminEmailReplyWithAI(params: {
   body: string;
   tone?: 'professional' | 'concise' | 'warm';
 }) {
-  const model = getAiModel();
-  const { object } = await generateObject({
-    model,
-    schema: adminReplyDraftSchema,
-    prompt: [
-      `Draft a clear, ${params.tone || 'professional'} reply from a CareerPilot AI Administrator to the incoming email below.`,
-      `Sender: ${params.senderName || 'Sender'} <${params.senderEmail}>`,
-      `Subject: ${params.subject}`,
-      `Email Body:\n${params.body.slice(0, 4000)}`,
-    ].join('\n'),
-  });
-  return object;
+  try {
+    const model = getAiModel();
+    const { object } = await generateObject({
+      model,
+      schema: adminReplyDraftSchema,
+      prompt: [
+        `Draft a clear, ${params.tone || 'professional'} reply from a CareerPilot AI Administrator to the incoming email below.`,
+        `Sender: ${params.senderName || 'Sender'} <${params.senderEmail}>`,
+        `Subject: ${params.subject}`,
+        `Email Body:\n${params.body.slice(0, 4000)}`,
+      ].join('\n'),
+    });
+    return object;
+  } catch (err) {
+    console.warn('AI admin reply draft unavailable; using structured fallback:', err);
+    const name = params.senderName || 'there';
+    return {
+      subject: params.subject.toLowerCase().startsWith('re:')
+        ? params.subject
+        : `Re: ${params.subject}`,
+      body: [
+        `Hi ${name},`,
+        '',
+        'Thank you for reaching out to CareerPilot AI. We have carefully reviewed your message regarding "' + params.subject + '".',
+        'We will follow up with the next steps shortly. Please feel free to share any additional details or preferred timings.',
+        '',
+        'Best regards,',
+        'CareerPilot AI Admin Team',
+      ].join('\n'),
+    };
+  }
 }
 

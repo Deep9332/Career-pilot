@@ -128,7 +128,7 @@ export function InboxPage() {
         <Card className="lg:col-span-1 h-fit">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Mail className="h-4 w-4 text-[#0F766E]" />
+              <Mail className="h-4 w-4 text-blue-400" />
               Receive / Test Incoming Email
             </CardTitle>
             <CardDescription>
@@ -200,7 +200,7 @@ export function InboxPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Inbox className="h-4 w-4 text-[#0F766E]" />
+                <Inbox className="h-4 w-4 text-blue-400" />
                 Received Messages ({emails.length})
               </CardTitle>
             </CardHeader>

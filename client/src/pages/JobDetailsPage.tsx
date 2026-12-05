@@ -87,7 +87,7 @@ export function JobDetailsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center gap-2 text-sm text-slate-400">
-        <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+        <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
         <span>Loading job details...</span>
       </div>
     );
@@ -111,9 +111,9 @@ export function JobDetailsPage() {
   const roadmap = match?.learningRoadmap;
   const scoreColor =
     !match
-      ? 'bg-slate-200'
+      ? 'bg-slate-700'
       : match.matchScore >= 75
-        ? 'bg-emerald-600'
+        ? 'bg-emerald-500'
         : match.matchScore >= 50
           ? 'bg-amber-500'
           : 'bg-rose-500';
@@ -137,7 +137,7 @@ export function JobDetailsPage() {
           >
             {job.isSaved ? (
               <>
-                <BookmarkCheck className="h-4 w-4 text-[#0F766E]" />
+                <BookmarkCheck className="h-4 w-4 text-blue-400" />
                 Saved
               </>
             ) : (
@@ -171,16 +171,16 @@ export function JobDetailsPage() {
             <div>
               <CardTitle className="text-xl">{job.title}</CardTitle>
               <CardDescription className="mt-1.5 flex flex-wrap items-center gap-3 text-sm">
-                <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
-                  <Building2 className="h-4 w-4" />
+                <span className="inline-flex items-center gap-1.5 font-medium text-slate-200">
+                  <Building2 className="h-4 w-4 text-slate-400" />
                   {job.company}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4" />
+                  <MapPin className="h-4 w-4 text-slate-400" />
                   {job.location}
                 </span>
                 {job.workMode && <Badge variant="neutral">{job.workMode}</Badge>}
-                {job.salaryText && <Badge variant="teal">{job.salaryText}</Badge>}
+                {job.salaryText && <Badge variant="emerald">{job.salaryText}</Badge>}
                 <Badge variant="neutral">Source: {job.source}</Badge>
               </CardDescription>
             </div>
@@ -188,7 +188,7 @@ export function JobDetailsPage() {
         </CardHeader>
       </Card>
 
-      <Card className="border-[#BFE3DC]">
+      <Card className="border-blue-500/25">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
           <div>
             <CardTitle className="text-base">Compatibility Breakdown</CardTitle>
@@ -231,29 +231,29 @@ export function JobDetailsPage() {
             <>
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-slate-700">Estimated Match Score</span>
+                  <span className="font-medium text-slate-300">Estimated Match Score</span>
                   <span className="text-lg font-bold text-white">{match.matchScore}%</span>
                 </div>
-                <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="h-3 w-full overflow-hidden rounded-full bg-white/[0.08]">
                   <div
                     className={`h-full transition-all ${scoreColor}`}
                     style={{ width: `${match.matchScore}%` }}
                   />
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-400">
                   Disclaimer: This percentage is an automated estimate to guide preparation, not a
                   guarantee of selection.
                 </p>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
-                  <h3 className="flex items-center gap-1.5 text-sm font-semibold text-emerald-900 mb-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <div className="rounded-xl border border-emerald-500/25 bg-emerald-950/25 p-4">
+                  <h3 className="flex items-center gap-1.5 text-sm font-semibold text-emerald-300 mb-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                     Matching Skills ({match.matchingSkills.length})
                   </h3>
                   {match.matchingSkills.length === 0 ? (
-                    <p className="text-xs text-slate-500">No direct skill matches detected.</p>
+                    <p className="text-xs text-slate-400">No direct skill matches detected.</p>
                   ) : (
                     <div className="flex flex-wrap gap-1.5">
                       {match.matchingSkills.map((skill) => (
@@ -265,13 +265,13 @@ export function JobDetailsPage() {
                   )}
                 </div>
 
-                <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4">
-                  <h3 className="flex items-center gap-1.5 text-sm font-semibold text-amber-900 mb-2.5">
-                    <XCircle className="h-4 w-4 text-amber-600" />
+                <div className="rounded-xl border border-amber-500/25 bg-amber-950/20 p-4">
+                  <h3 className="flex items-center gap-1.5 text-sm font-semibold text-amber-300 mb-2.5">
+                    <XCircle className="h-4 w-4 text-amber-400" />
                     Missing Skills ({match.missingSkills.length})
                   </h3>
                   {match.missingSkills.length === 0 ? (
-                    <p className="text-xs text-slate-500">No major skill gaps detected.</p>
+                    <p className="text-xs text-slate-400">No major skill gaps detected.</p>
                   ) : (
                     <div className="flex flex-wrap gap-1.5">
                       {match.missingSkills.map((skill) => (
@@ -286,10 +286,10 @@ export function JobDetailsPage() {
 
               <div>
                 <h3 className="flex items-center gap-1.5 text-sm font-semibold text-white mb-2">
-                  <Lightbulb className="h-4 w-4 text-[#0F766E]" />
+                  <Lightbulb className="h-4 w-4 text-blue-400" />
                   Suggestions
                 </h3>
-                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-300">
                   {match.suggestions.map((tip, idx) => (
                     <li key={idx}>{tip}</li>
                   ))}
@@ -304,7 +304,7 @@ export function JobDetailsPage() {
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
-              <CalendarCheck className="h-4 w-4 text-[#0F766E]" />
+              <CalendarCheck className="h-4 w-4 text-blue-400" />
               7-Day Missing-Skill Learning Roadmap
             </CardTitle>
             <CardDescription>
@@ -333,24 +333,24 @@ export function JobDetailsPage() {
 
         <CardContent>
           {!roadmap ? (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-400">
               Click &quot;Generate 7-Day Plan&quot; to build a day-by-day checklist for any missing
               skills.
             </p>
           ) : (
             <div className="space-y-4">
-              <p className="text-sm text-slate-700">{roadmap.summary}</p>
+              <p className="text-sm text-slate-200">{roadmap.summary}</p>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {roadmap.days.map((item) => (
                   <div
                     key={item.day}
-                    className="rounded-xl border border-white/[0.08] bg-white/[0.03]/70 p-4 space-y-2"
+                    className="rounded-xl border border-white/[0.08] bg-[#181D2A] p-4 space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <Badge variant="teal">Day {item.day}</Badge>
+                      <Badge variant="blue">Day {item.day}</Badge>
                     </div>
                     <h4 className="text-sm font-semibold text-white">{item.focusTopic}</h4>
-                    <ul className="list-disc pl-4 space-y-1 text-xs text-slate-400">
+                    <ul className="list-disc pl-4 space-y-1 text-xs text-slate-300">
                       {item.tasks.map((task, i) => (
                         <li key={i}>{task}</li>
                       ))}
@@ -368,7 +368,7 @@ export function JobDetailsPage() {
           <CardTitle className="text-base">Job Description</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
+          <p className="whitespace-pre-line text-sm leading-relaxed text-slate-300">
             {job.description}
           </p>
         </CardContent>

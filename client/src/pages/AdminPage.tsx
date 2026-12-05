@@ -283,7 +283,7 @@ export function AdminPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold text-white">
-            <ShieldCheck className="h-6 w-6 text-[#0F766E]" />
+            <ShieldCheck className="h-6 w-6 text-blue-400" />
             Platform Admin Panel
           </h1>
           <p className="text-sm text-slate-400">
@@ -325,7 +325,7 @@ export function AdminPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {loadingOverview || !overview ? (
             <div className="flex items-center gap-2 text-sm text-slate-400">
-              <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+              <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
               <span>Loading overview...</span>
             </div>
           ) : (
@@ -334,7 +334,7 @@ export function AdminPage() {
                 <CardContent className="pt-5">
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span>Users (Active / Total)</span>
-                    <Users className="h-4 w-4 text-[#0F766E]" />
+                    <Users className="h-4 w-4 text-blue-400" />
                   </div>
                   <p className="mt-2 text-2xl font-semibold text-white">
                     {overview.activeUsers} / {overview.totalUsers}
@@ -345,7 +345,7 @@ export function AdminPage() {
                 <CardContent className="pt-5">
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span>Jobs (Active / Total)</span>
-                    <Briefcase className="h-4 w-4 text-[#0F766E]" />
+                    <Briefcase className="h-4 w-4 text-blue-400" />
                   </div>
                   <p className="mt-2 text-2xl font-semibold text-white">
                     {overview.activeJobs} / {overview.totalJobs}
@@ -356,7 +356,7 @@ export function AdminPage() {
                 <CardContent className="pt-5">
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span>Applications / Resumes</span>
-                    <Activity className="h-4 w-4 text-[#0F766E]" />
+                    <Activity className="h-4 w-4 text-blue-400" />
                   </div>
                   <p className="mt-2 text-2xl font-semibold text-white">
                     {overview.totalApplications} / {overview.totalResumes}
@@ -367,7 +367,7 @@ export function AdminPage() {
                 <CardContent className="pt-5">
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span>Emails (Sent / Failed)</span>
-                    <Mail className="h-4 w-4 text-[#0F766E]" />
+                    <Mail className="h-4 w-4 text-blue-400" />
                   </div>
                   <p className="mt-2 text-2xl font-semibold text-white">
                     {overview.sentEmails} / {overview.failedEmails}
@@ -395,7 +395,7 @@ export function AdminPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-white/[0.08]">
                 {users.map((u) => (
                   <tr key={u.id}>
                     <td className="px-4 py-3">
@@ -454,7 +454,7 @@ export function AdminPage() {
                   <select
                     value={syncProvider}
                     onChange={(e) => setSyncProvider(e.target.value as 'remotive' | 'adzuna')}
-                    className="flex h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                    className="flex h-10 rounded-lg border border-white/20 accent-blue-500 bg-white px-3 text-sm"
                   >
                     <option value="remotive">Remotive (Global Remote)</option>
                     <option value="adzuna">Adzuna (India)</option>
@@ -495,7 +495,7 @@ export function AdminPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-white/[0.08]">
                   {jobs.map((j) => (
                     <tr key={j.id}>
                       <td className="px-4 py-3">
@@ -558,7 +558,7 @@ export function AdminPage() {
                   type="checkbox"
                   checked={autoReplyEnabled}
                   onChange={(e) => setAutoReplyEnabled(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-[#0F766E]"
+                  className="h-4 w-4 rounded border-white/20 accent-blue-500 text-blue-400"
                 />
                 <Label htmlFor="autoReplyToggle">
                   Enable automatic AI reply for normal (non-important) incoming emails
@@ -859,7 +859,7 @@ export function AdminPage() {
               <button
                 type="button"
                 onClick={() => setShowAddJob(false)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100"
+                className="rounded-md p-1 text-slate-400 hover:bg-white/10"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -939,7 +939,7 @@ export function AdminPage() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     required
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-white/20 accent-blue-500 px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="flex justify-end gap-2">

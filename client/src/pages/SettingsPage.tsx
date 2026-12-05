@@ -101,7 +101,7 @@ export function SettingsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center gap-2 text-sm text-slate-400">
-        <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+        <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
         <span>Loading settings...</span>
       </div>
     );
@@ -146,7 +146,7 @@ export function SettingsPage() {
                   type="checkbox"
                   checked={emailAlertsEnabled}
                   onChange={(e) => setEmailAlertsEnabled(e.target.checked)}
-                  className="mt-1 h-4 w-4 accent-[#0F766E]"
+                  className="mt-1 h-4 w-4 accent-blue-500"
                 />
               </label>
 
@@ -163,7 +163,7 @@ export function SettingsPage() {
                   type="checkbox"
                   checked={statusEmailEnabled}
                   onChange={(e) => setStatusEmailEnabled(e.target.checked)}
-                  className="mt-1 h-4 w-4 accent-[#0F766E]"
+                  className="mt-1 h-4 w-4 accent-blue-500"
                 />
               </label>
 
@@ -172,7 +172,7 @@ export function SettingsPage() {
                   <Label htmlFor="minMatchScore" className="mb-0">
                     Minimum match threshold for alerts
                   </Label>
-                  <span className="text-sm font-semibold text-[#0F766E]">{minMatchScore}%</span>
+                  <span className="text-sm font-semibold text-blue-400">{minMatchScore}%</span>
                 </div>
                 <input
                   id="minMatchScore"
@@ -182,7 +182,7 @@ export function SettingsPage() {
                   step={5}
                   value={minMatchScore}
                   onChange={(e) => setMinMatchScore(Number(e.target.value))}
-                  className="w-full accent-[#0F766E]"
+                  className="w-full accent-blue-500"
                 />
               </div>
 

@@ -341,7 +341,7 @@ export function ApplicationsPage() {
 
       {isLoading ? (
         <div className="flex items-center gap-2 text-sm text-slate-400">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+          <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
           <span>Loading applications...</span>
         </div>
       ) : error ? (

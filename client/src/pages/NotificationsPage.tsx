@@ -98,7 +98,7 @@ export function NotificationsPage() {
 
       {isLoading ? (
         <div className="flex items-center gap-2 text-sm text-slate-400">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+          <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
           <span>Loading notifications...</span>
         </div>
       ) : error ? (
@@ -113,22 +113,22 @@ export function NotificationsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Bell className="h-4 w-4 text-[#0F766E]" />
+              <Bell className="h-4 w-4 text-blue-400" />
               Notification Feed ({notifications.length})
             </CardTitle>
           </CardHeader>
-          <CardContent className="divide-y divide-slate-200">
+          <CardContent className="divide-y divide-white/[0.08]">
             {notifications.map((item) => (
               <div
                 key={item.id}
                 className={`py-4 first:pt-0 last:pb-0 flex flex-wrap items-start justify-between gap-3 ${
-                  !item.readAt ? 'bg-[#E6F4F1]/25 -mx-2 px-2 rounded-lg' : ''
+                  !item.readAt ? 'bg-blue-500/10 -mx-2 px-2 rounded-lg' : ''
                 }`}
               >
                 <div className="space-y-1 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2">
                     {!item.readAt && (
-                      <span className="h-2 w-2 rounded-full bg-[#0F766E]" aria-label="Unread" />
+                      <span className="h-2 w-2 rounded-full bg-blue-400" aria-label="Unread" />
                     )}
                     <span className="font-medium text-sm text-white">{item.subject}</span>
                     <Badge variant="neutral">{item.type.replace(/_/g, ' ')}</Badge>
