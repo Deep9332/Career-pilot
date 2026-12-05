@@ -289,7 +289,7 @@ export async function listJobsForUser(userId: string, params: ListJobsParams) {
   if (sortByMatch || hasCandidateCriteria) {
     const allMatchingWhere = await prisma.job.findMany({
       where,
-      take: 250,
+      take: 500,
       orderBy: [{ postedAt: 'desc' }, { fetchedAt: 'desc' }],
       include: {
         savedBy: {

@@ -22,7 +22,7 @@ export async function getUserDashboardData(userId: string) {
     }),
     prisma.job.findMany({
       where: { isActive: true },
-      take: 100,
+      take: 250,
       orderBy: [{ postedAt: 'desc' }, { fetchedAt: 'desc' }],
       select: {
         id: true,
