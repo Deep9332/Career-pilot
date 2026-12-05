@@ -1,12 +1,21 @@
+import { env } from '../config/env.js';
 import { prisma } from '../config/prisma.js';
+
+export interface WebReferenceItem {
+  title: string;
+  url: string;
+}
 
 export interface CompanyIntelligence {
   companyName: string;
   headquarters: string;
+  officialWebsite?: string;
   industry: string;
   summary: string;
   productsOrFocus: string[];
   interviewFocus: string[];
+  webReferences: WebReferenceItem[];
+  webInterviewSnippets: string[];
   domainScenarios: {
     technical: string;
     architecture: string;
@@ -20,6 +29,7 @@ interface CuratedCompanyProfile {
   aliases: string[];
   canonicalName: string;
   headquarters: string;
+  officialWebsite: string;
   industry: string;
   summary: string;
   productsOrFocus: string[];
@@ -32,6 +42,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['razorpay'],
     canonicalName: 'Razorpay',
     headquarters: 'Koramangala, Bengaluru, India',
+    officialWebsite: 'https://razorpay.com',
     industry: 'Fintech & Digital Payments',
     summary: 'Leading Indian fintech platform powering payment gateways, UPI infrastructure, payouts (RazorpayX), and business banking for merchants.',
     productsOrFocus: ['Payment Gateway & Checkout', 'UPI & Webhook Processing', 'RazorpayX Banking', 'Fraud & Risk Engines'],
@@ -47,6 +58,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['swiggy'],
     canonicalName: 'Swiggy',
     headquarters: 'Bellandur, Bengaluru, India',
+    officialWebsite: 'https://www.swiggy.com',
     industry: 'Food Delivery & Quick Commerce',
     summary: 'Indian on-demand convenience platform operating Swiggy Food Delivery, Instamart quick commerce, and hyperlocal logistics across cities.',
     productsOrFocus: ['Food Delivery Marketplace', 'Swiggy Instamart', 'Real-time Rider Dispatch', 'ETA & Surge Pricing'],
@@ -62,6 +74,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['zomato', 'blinkit'],
     canonicalName: 'Zomato / Blinkit',
     headquarters: 'Gurugram, Haryana, India',
+    officialWebsite: 'https://www.zomato.com',
     industry: 'Food Tech & Quick Commerce',
     summary: 'Indian food delivery and 10-minute quick-commerce ecosystem managing live restaurant menus, dark-store inventory, and fleet logistics.',
     productsOrFocus: ['Live Menu & Catalog Sync', '10-Min Dark Store Fulfillment', 'Fleet Routing & Dispatch'],
@@ -77,6 +90,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['zoho', 'zoho corporation'],
     canonicalName: 'Zoho Corporation',
     headquarters: 'Guduvancheri, Chennai, India',
+    officialWebsite: 'https://www.zoho.com',
     industry: 'SaaS & Enterprise Cloud Suite',
     summary: 'Global B2B software company built from India offering 55+ integrated business apps including Zoho CRM, Books, Mail, People, and Creator.',
     productsOrFocus: ['Zoho CRM & Desk', 'Zoho Books Finance', 'Multi-Tenant Cloud SaaS', 'Custom Workflow Engines'],
@@ -92,6 +106,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['freshworks'],
     canonicalName: 'Freshworks',
     headquarters: 'Perungudi, Chennai, India',
+    officialWebsite: 'https://www.freshworks.com',
     industry: 'B2B SaaS & Customer Experience',
     summary: 'Enterprise SaaS platform providing Freshdesk, Freshsales, and Freshservice for customer support, CRM, and IT service management.',
     productsOrFocus: ['Freshdesk Omnichannel', 'Freshsales CRM', 'ITSM & AI Workflows'],
@@ -107,6 +122,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['flipkart'],
     canonicalName: 'Flipkart',
     headquarters: 'Bellandur, Bengaluru, India',
+    officialWebsite: 'https://www.flipkart.com',
     industry: 'E-Commerce & Supply Chain',
     summary: 'One of India’s largest e-commerce marketplaces handling massive catalog search, flash sales (Big Billion Days), payments, and Ekart logistics.',
     productsOrFocus: ['Marketplace Catalog & Search', 'Flash Sale Checkout', 'Ekart Logistics & Fulfilment'],
@@ -122,6 +138,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['tcs', 'tata consultancy services'],
     canonicalName: 'Tata Consultancy Services (TCS)',
     headquarters: 'Fort, Mumbai, India',
+    officialWebsite: 'https://www.tcs.com',
     industry: 'IT Services & Enterprise Consulting',
     summary: 'Global IT services, consulting, and enterprise digital transformation leader serving banking, retail, healthcare, and telecom clients worldwide.',
     productsOrFocus: ['Enterprise App Modernization', 'Cloud Migration & ERP', 'Core Banking & Client Delivery'],
@@ -137,6 +154,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['infosys'],
     canonicalName: 'Infosys',
     headquarters: 'Electronics City, Bengaluru, India',
+    officialWebsite: 'https://www.infosys.com',
     industry: 'IT Services & Digital Consulting',
     summary: 'Global enterprise technology consulting and digital services company helping global clients modernize cloud, data, and core software platforms.',
     productsOrFocus: ['Infosys Cobalt Cloud', 'Topaz AI & Data', 'Enterprise Delivery'],
@@ -152,6 +170,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['wipro'],
     canonicalName: 'Wipro',
     headquarters: 'Sarjapur Road, Bengaluru, India',
+    officialWebsite: 'https://www.wipro.com',
     industry: 'IT Services & Cloud Engineering',
     summary: 'Indian multinational IT consulting and business process services company delivering cloud, cybersecurity, and enterprise engineering solutions.',
     productsOrFocus: ['Wipro FullStride Cloud', 'Enterprise Digital Engineering', 'Managed Security & QA'],
@@ -167,6 +186,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['hcl', 'tech mahindra', 'cognizant', 'capgemini', 'accenture'],
     canonicalName: 'Enterprise IT & Consulting',
     headquarters: 'Noida / Bengaluru / Pune, India',
+    officialWebsite: 'https://www.accenture.com',
     industry: 'IT Services, Cloud & Digital Consulting',
     summary: 'Global technology consulting and delivery organization delivering cloud, software engineering, data, and managed services for Fortune 500 enterprises.',
     productsOrFocus: ['Cloud & DevOps Transformation', 'Enterprise Full-Stack Delivery', 'Data & QA Automation'],
@@ -182,6 +202,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['google', 'alphabet'],
     canonicalName: 'Google',
     headquarters: 'Mountain View, CA · India: Bengaluru / Hyderabad',
+    officialWebsite: 'https://careers.google.com',
     industry: 'Search, Cloud, AI & Consumer Platforms',
     summary: 'Global technology leader in Search, YouTube, Android, Chrome, Google Cloud, and frontier AI systems operating at planetary scale.',
     productsOrFocus: ['Search & Ads', 'Google Cloud & Workspace', 'Android & Chrome', 'Gemini & Large-Scale AI'],
@@ -197,6 +218,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['amazon', 'aws'],
     canonicalName: 'Amazon',
     headquarters: 'Seattle, WA · India: Bengaluru / Hyderabad',
+    officialWebsite: 'https://www.amazon.jobs',
     industry: 'E-Commerce, Cloud (AWS) & Logistics',
     summary: 'Global e-commerce and cloud computing leader driven by AWS infrastructure, marketplace scale, and Amazon’s 16 Leadership Principles.',
     productsOrFocus: ['Amazon Marketplace', 'AWS Cloud Infrastructure', 'Fulfillment & Prime'],
@@ -212,6 +234,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['microsoft'],
     canonicalName: 'Microsoft',
     headquarters: 'Redmond, WA · India: Hyderabad / Bengaluru',
+    officialWebsite: 'https://careers.microsoft.com',
     industry: 'Cloud (Azure), Productivity & AI Platforms',
     summary: 'Global enterprise software, cloud (Azure), developer tools (GitHub, VS Code), and AI copilot leader focused on growth mindset.',
     productsOrFocus: ['Microsoft Azure', 'Microsoft 365 & Copilot', 'GitHub & Developer Ecosystem'],
@@ -227,6 +250,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['phonepe'],
     canonicalName: 'PhonePe',
     headquarters: 'Bellandur, Bengaluru, India',
+    officialWebsite: 'https://www.phonepe.com',
     industry: 'Fintech, UPI & Digital Payments',
     summary: 'One of India’s largest UPI digital payments and financial services platforms processing billions of monthly merchant and P2P transactions.',
     productsOrFocus: ['UPI Payments Engine', 'Merchant QR & Switch', 'Insurance & Wealth'],
@@ -242,6 +266,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['paytm'],
     canonicalName: 'Paytm',
     headquarters: 'Sector 136, Noida, India',
+    officialWebsite: 'https://paytm.com',
     industry: 'Fintech, Payments & Commerce',
     summary: 'Indian digital payments and financial services pioneer supporting UPI, Soundbox merchant hardware, wallets, and lending distribution.',
     productsOrFocus: ['Paytm UPI & Soundbox', 'Merchant Settlements', 'Financial Services'],
@@ -257,6 +282,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['cred', 'zerodha', 'groww'],
     canonicalName: 'CRED / WealthTech',
     headquarters: 'Indiranagar / Koramangala, Bengaluru, India',
+    officialWebsite: 'https://zerodha.com',
     industry: 'Fintech, Credit & WealthTech',
     summary: 'High-trust Indian fintech platform focused on credit, stock broking, mutual funds, and high-reliability financial workflows.',
     productsOrFocus: ['Order / Ledger Engines', 'KYC & Regulatory Flows', 'Real-Time Risk Alerts'],
@@ -272,6 +298,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     aliases: ['stripe'],
     canonicalName: 'Stripe',
     headquarters: 'South San Francisco, CA & Dublin',
+    officialWebsite: 'https://stripe.com',
     industry: 'Global Payments Infrastructure',
     summary: 'Global financial infrastructure platform providing APIs for online payments, billing, subscriptions, Connect marketplaces, and fraud prevention.',
     productsOrFocus: ['Payments & Checkout APIs', 'Stripe Connect & Billing', 'Radar Fraud Prevention'],
@@ -335,10 +362,112 @@ function isBiographyArticle(description?: string, extract?: string): boolean {
   );
 }
 
+/** Fetches company description, official website, and headquarters city via Wikidata public JSON API. */
+async function fetchWikidataCompanyDetails(company: string): Promise<{
+  label: string;
+  description: string;
+  headquarters?: string;
+  officialWebsite?: string;
+  wikidataUrl: string;
+} | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+
+  try {
+    const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(
+      company.trim()
+    )}&language=en&format=json&limit=4`;
+    const searchRes = await fetch(searchUrl, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'CareerPilot/1.0', Accept: 'application/json' },
+    });
+    if (!searchRes.ok) return null;
+
+    const searchData = (await searchRes.json()) as {
+      search?: Array<{ id?: string; label?: string; description?: string }>;
+    };
+    const items = searchData.search || [];
+    const hit =
+      items.find((it) =>
+        /(company|corporation|platform|software|enterprise|bank|payment|startup|service|provider|retailer)/i.test(
+          it.description || ''
+        )
+      ) || items[0];
+
+    if (!hit?.id || !hit.description) return null;
+    if (/(library|python|npm|package|film|album|song|human|person)/i.test(hit.description)) {
+      return null;
+    }
+
+    const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(
+      hit.id
+    )}&props=claims&format=json`;
+    const entRes = await fetch(entUrl, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'CareerPilot/1.0', Accept: 'application/json' },
+    });
+
+    let officialWebsite: string | undefined;
+    let headquarters: string | undefined;
+
+    if (entRes.ok) {
+      const entData = (await entRes.json()) as {
+        entities?: Record<
+          string,
+          {
+            claims?: {
+              P856?: Array<{ mainsnak?: { datavalue?: { value?: string } } }>;
+              P159?: Array<{ mainsnak?: { datavalue?: { value?: { id?: string } } } }>;
+            };
+          }
+        >;
+      };
+      const claims = entData.entities?.[hit.id]?.claims;
+      const rawSite = claims?.P856?.[0]?.mainsnak?.datavalue?.value;
+      if (typeof rawSite === 'string' && rawSite.startsWith('http')) {
+        officialWebsite = rawSite;
+      }
+
+      const hqId = claims?.P159?.[0]?.mainsnak?.datavalue?.value?.id;
+      if (hqId) {
+        const hqRes = await fetch(
+          `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(
+            hqId
+          )}&props=labels&languages=en&format=json`,
+          {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'CareerPilot/1.0', Accept: 'application/json' },
+          }
+        );
+        if (hqRes.ok) {
+          const hqJson = (await hqRes.json()) as {
+            entities?: Record<string, { labels?: { en?: { value?: string } } }>;
+          };
+          const city = hqJson.entities?.[hqId]?.labels?.en?.value;
+          if (city) headquarters = city;
+        }
+      }
+    }
+
+    return {
+      label: hit.label || company.trim(),
+      description: hit.description,
+      headquarters,
+      officialWebsite,
+      wikidataUrl: `https://www.wikidata.org/wiki/${hit.id}`,
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function fetchWikipediaCompanySummary(company: string): Promise<{
   title: string;
   description: string;
   extract: string;
+  pageUrl: string;
 } | null> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 3500);
@@ -359,6 +488,7 @@ async function fetchWikipediaCompanySummary(company: string): Promise<{
         title?: string;
         description?: string;
         extract?: string;
+        content_urls?: { desktop?: { page?: string } };
       };
       if (
         directData.type === 'standard' &&
@@ -369,6 +499,9 @@ async function fetchWikipediaCompanySummary(company: string): Promise<{
           title: directData.title || clean,
           description: directData.description || '',
           extract: directData.extract,
+          pageUrl:
+            directData.content_urls?.desktop?.page ||
+            `https://en.wikipedia.org/wiki/${encodeURIComponent((directData.title || clean).replace(/\s+/g, '_'))}`,
         };
       }
     }
@@ -416,6 +549,7 @@ async function fetchWikipediaCompanySummary(company: string): Promise<{
       title?: string;
       description?: string;
       extract?: string;
+      content_urls?: { desktop?: { page?: string } };
     };
 
     if (
@@ -430,6 +564,9 @@ async function fetchWikipediaCompanySummary(company: string): Promise<{
       title: summaryData.title || matched.title,
       description: summaryData.description || '',
       extract: summaryData.extract,
+      pageUrl:
+        summaryData.content_urls?.desktop?.page ||
+        `https://en.wikipedia.org/wiki/${encodeURIComponent(matched.title.replace(/\s+/g, '_'))}`,
     };
   } catch {
     return null;
@@ -438,37 +575,126 @@ async function fetchWikipediaCompanySummary(company: string): Promise<{
   }
 }
 
+/** Searches live web interview experiences when TAVILY_API_KEY or SERPER_API_KEY is configured. */
+async function fetchLiveWebInterviewResults(
+  company: string,
+  roleTitle?: string,
+  roundName?: string
+): Promise<{ references: WebReferenceItem[]; snippets: string[]; provider: string | null }> {
+  const query = `${company} ${roleTitle || ''} ${roundName || ''} interview questions experience`.trim();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    if (env.TAVILY_API_KEY) {
+      const res = await fetch('https://api.tavily.com/search', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          api_key: env.TAVILY_API_KEY,
+          query,
+          search_depth: 'basic',
+          max_results: 4,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          results?: Array<{ title?: string; url?: string; content?: string }>;
+        };
+        const items = (data.results || []).filter((r) => r.url && r.title);
+        if (items.length > 0) {
+          return {
+            provider: 'Tavily Live Web Search',
+            references: items.slice(0, 4).map((r) => ({ title: r.title!, url: r.url! })),
+            snippets: items.map((r) => `${r.title}: ${(r.content || '').slice(0, 260)}`).filter(Boolean),
+          };
+        }
+      }
+    }
+
+    if (env.SERPER_API_KEY) {
+      const res = await fetch('https://google.serper.dev/search', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-API-KEY': env.SERPER_API_KEY,
+        },
+        body: JSON.stringify({ q: query, num: 4 }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          organic?: Array<{ title?: string; link?: string; snippet?: string }>;
+        };
+        const items = (data.organic || []).filter((r) => r.link && r.title);
+        if (items.length > 0) {
+          return {
+            provider: 'Google Web Search (Serper)',
+            references: items.slice(0, 4).map((r) => ({ title: r.title!, url: r.link! })),
+            snippets: items.map((r) => `${r.title}: ${(r.snippet || '').slice(0, 260)}`).filter(Boolean),
+          };
+        }
+      }
+    }
+  } catch {
+    // Web search is additive; fall through cleanly to Wikipedia + Wikidata + DB context.
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  return { references: [], snippets: [], provider: null };
+}
+
 /**
- * Researches a target company using curated industry intelligence, live Wikipedia API,
- * and CareerPilot's active job postings so interview questions and address match the real company.
+ * Researches a target company via live web search (Tavily/Serper when configured),
+ * Wikidata HQ/Website lookup, live Wikipedia summary, curated company intelligence,
+ * and CareerPilot's active job database.
  */
-export async function researchCompanyContext(company: string): Promise<CompanyIntelligence> {
+export async function researchCompanyContext(
+  company: string,
+  roleTitle?: string,
+  roundName?: string
+): Promise<CompanyIntelligence> {
   const cleanName = company.trim();
   const normalized = cleanName.toLowerCase();
 
-  const curated = CURATED_COMPANIES.find((entry) =>
-    entry.aliases.some(
-      (alias) =>
-        normalized === alias ||
-        normalized.includes(alias) ||
-        (normalized.length >= 4 && alias.includes(normalized))
-    )
-  );
+  const [curated, matchingJob, wikidata, wiki, webSearch] = await Promise.all([
+    Promise.resolve(
+      CURATED_COMPANIES.find((entry) =>
+        entry.aliases.some(
+          (alias) =>
+            normalized === alias ||
+            normalized.includes(alias) ||
+            (normalized.length >= 4 && alias.includes(normalized))
+        )
+      )
+    ),
+    prisma.job
+      .findFirst({
+        where: { company: { contains: cleanName, mode: 'insensitive' } },
+        orderBy: { fetchedAt: 'desc' },
+        select: { title: true, location: true, applyUrl: true, requiredSkills: true, description: true },
+      })
+      .catch(() => null),
+    fetchWikidataCompanyDetails(cleanName),
+    fetchWikipediaCompanySummary(cleanName),
+    fetchLiveWebInterviewResults(cleanName, roleTitle, roundName),
+  ]);
 
-  const matchingJob = await prisma.job
-    .findFirst({
-      where: {
-        company: { contains: cleanName, mode: 'insensitive' },
-      },
-      orderBy: { fetchedAt: 'desc' },
-      select: {
-        title: true,
-        location: true,
-        requiredSkills: true,
-        description: true,
-      },
-    })
-    .catch(() => null);
+  const webReferences: WebReferenceItem[] = [...webSearch.references];
+  if (wiki?.pageUrl && !webReferences.some((r) => r.url === wiki.pageUrl)) {
+    webReferences.push({ title: `${wiki.title} — Wikipedia`, url: wiki.pageUrl });
+  }
+  if (wikidata?.officialWebsite && !webReferences.some((r) => r.url === wikidata.officialWebsite)) {
+    webReferences.push({ title: `${wikidata.label} — Official Website`, url: wikidata.officialWebsite });
+  }
+  if (wikidata?.wikidataUrl && webReferences.length < 3) {
+    webReferences.push({ title: `${wikidata.label} — Wikidata Profile`, url: wikidata.wikidataUrl });
+  }
+  if (matchingJob?.applyUrl && !webReferences.some((r) => r.url === matchingJob.applyUrl)) {
+    webReferences.push({ title: `${cleanName} Active Job Posting`, url: matchingJob.applyUrl });
+  }
 
   if (curated) {
     const mergedProducts = [...curated.productsOrFocus];
@@ -480,44 +706,70 @@ export async function researchCompanyContext(company: string): Promise<CompanyIn
       }
     }
 
+    if (!webReferences.some((r) => r.url === curated.officialWebsite)) {
+      webReferences.unshift({ title: `${curated.canonicalName} — Official Site`, url: curated.officialWebsite });
+    }
+
+    const sourceParts = ['Verified Profile'];
+    if (webSearch.provider) sourceParts.unshift(webSearch.provider);
+    else if (wiki || wikidata) sourceParts.push('Live Wikipedia/Wikidata');
+    if (matchingJob) sourceParts.push('Live Job Data');
+
     return {
       companyName: cleanName,
-      headquarters: matchingJob?.location || curated.headquarters,
+      headquarters: matchingJob?.location || wikidata?.headquarters || curated.headquarters,
+      officialWebsite: wikidata?.officialWebsite || curated.officialWebsite,
       industry: curated.industry,
       summary: curated.summary,
       productsOrFocus: mergedProducts.slice(0, 6),
       interviewFocus: curated.interviewFocus,
+      webReferences: webReferences.slice(0, 4),
+      webInterviewSnippets: webSearch.snippets,
       domainScenarios: curated.domainScenarios,
-      source: matchingJob ? 'Verified Company Profile + Live Job Data' : 'Verified Company Profile',
+      source: sourceParts.join(' + '),
     };
   }
 
-  const wiki = await fetchWikipediaCompanySummary(cleanName);
-  if (wiki) {
-    const shortExtract = wiki.extract.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ').trim();
-    const industry = inferIndustryFromText(`${wiki.description} ${shortExtract}`);
+  if (wiki || wikidata) {
+    const summaryText = wiki
+      ? wiki.extract.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ').trim()
+      : `${wikidata!.label} (${wikidata!.description}).`;
+    const industry = inferIndustryFromText(`${wiki?.description || ''} ${wikidata?.description || ''} ${summaryText}`);
     const headquarters =
-      extractHeadquartersFromText(wiki.extract) ||
+      wikidata?.headquarters ||
+      (wiki ? extractHeadquartersFromText(wiki.extract) : null) ||
       matchingJob?.location ||
       'Global / Multi-Location';
+    const officialWebsite = wikidata?.officialWebsite;
     const productsOrFocus = [
       ...(matchingJob?.requiredSkills?.slice(0, 4) || []),
-      wiki.description || industry,
+      wikidata?.description || wiki?.description || industry,
     ].filter(Boolean);
 
+    const sourceLabel = webSearch.provider
+      ? `${webSearch.provider} + Live Company Lookup`
+      : wiki && wikidata
+        ? 'Live Wikipedia + Wikidata Research'
+        : wiki
+          ? 'Live Wikipedia Research'
+          : 'Live Wikidata Research';
+
     return {
-      companyName: wiki.title || cleanName,
+      companyName: wiki?.title || wikidata?.label || cleanName,
       headquarters,
+      officialWebsite,
       industry,
-      summary: shortExtract,
+      summary: summaryText,
       productsOrFocus: productsOrFocus.slice(0, 5),
       interviewFocus: [
         `Practical understanding of ${cleanName}'s domain (${industry})`,
         'Role-specific problem solving, clean execution & edge-case handling',
         'Structured STAR examples aligned with business impact',
       ],
-      domainScenarios: buildDynamicScenarios(cleanName, industry, shortExtract),
-      source: matchingJob ? 'Live Wikipedia Research + Job Data' : 'Live Wikipedia Research',
+      webReferences: webReferences.slice(0, 4),
+      webInterviewSnippets: webSearch.snippets,
+      domainScenarios: buildDynamicScenarios(cleanName, industry, summaryText),
+      source: sourceLabel,
     };
   }
 
@@ -535,16 +787,20 @@ export async function researchCompanyContext(company: string): Promise<CompanyIn
         `Solving real ${matchingJob.title} scenarios cleanly`,
         'Ownership, quality assurance, and team communication',
       ],
+      webReferences: webReferences.slice(0, 4),
+      webInterviewSnippets: webSearch.snippets,
       domainScenarios: buildDynamicScenarios(cleanName, industry, snippet),
-      source: 'Live Job Listing Context',
+      source: webSearch.provider ? `${webSearch.provider} + Live Job Data` : 'Live Job Listing Context',
     };
   }
 
-  const genericSummary = `${cleanName} operates as an independent/growing organization where teams value strong fundamentals, rapid execution, and clear ownership.`;
+  const genericSummary = webSearch.snippets[0]
+    ? `${cleanName}: ${webSearch.snippets[0]}`
+    : `${cleanName} operates as a growing organization where teams value strong fundamentals, rapid execution, and clear ownership.`;
   return {
     companyName: cleanName,
     headquarters: 'Headquarters / Remote Office',
-    industry: 'Growth / Modern Tech & Operations',
+    industry: inferIndustryFromText(genericSummary),
     summary: genericSummary,
     productsOrFocus: ['Core Product & Service Execution', 'Reliability & User Experience'],
     interviewFocus: [
@@ -552,7 +808,9 @@ export async function researchCompanyContext(company: string): Promise<CompanyIn
       'End-to-end problem solving under practical constraints',
       'Structured communication and ownership examples',
     ],
+    webReferences: webReferences.slice(0, 4),
+    webInterviewSnippets: webSearch.snippets,
     domainScenarios: buildDynamicScenarios(cleanName, 'Modern Tech & Operations', genericSummary),
-    source: 'Role & Domain Analysis',
+    source: webSearch.provider || 'Role & Domain Analysis',
   };
 }

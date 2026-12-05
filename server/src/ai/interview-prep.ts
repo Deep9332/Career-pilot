@@ -12,11 +12,33 @@ const questionItemSchema = z.object({
 export const companyInsightSchema = z.object({
   companyName: z.string(),
   headquarters: z.string().optional(),
+  officialWebsite: z.string().optional(),
   industry: z.string(),
   summary: z.string(),
   interviewFocus: z.array(z.string()),
+  webReferences: z
+    .array(
+      z.object({
+        title: z.string(),
+        url: z.string(),
+      })
+    )
+    .optional(),
   source: z.string(),
 });
+
+function toCompanyInsight(intel: CompanyIntelligence) {
+  return {
+    companyName: intel.companyName,
+    headquarters: intel.headquarters,
+    officialWebsite: intel.officialWebsite,
+    industry: intel.industry,
+    summary: intel.summary,
+    interviewFocus: intel.interviewFocus,
+    webReferences: intel.webReferences,
+    source: intel.source,
+  };
+}
 
 export const interviewPrepSchema = z.object({
   hrQuestions: z.array(questionItemSchema).min(8).max(10),
@@ -408,14 +430,7 @@ function buildInterviewPrepFallback(params: {
         focusTip: 'Smart closing questions prove genuine interest in the company.',
       },
     ],
-    companyInsight: {
-      companyName: params.intel.companyName,
-      headquarters: params.intel.headquarters,
-      industry: params.intel.industry,
-      summary: params.intel.summary,
-      interviewFocus: params.intel.interviewFocus,
-      source: params.intel.source,
-    },
+    companyInsight: toCompanyInsight(params.intel),
   };
 }
 
@@ -469,7 +484,7 @@ export async function generateInterviewPrepWithAI(params: {
   roundName?: string;
   skills: string[];
 }): Promise<InterviewPrepResult> {
-  const intel = await researchCompanyContext(params.company);
+  const intel = await researchCompanyContext(params.company, params.roleTitle, params.roundName);
 
   try {
     const model = getAiModel();
@@ -478,30 +493,28 @@ export async function generateInterviewPrepWithAI(params: {
       model,
       schema: interviewPrepSchema,
       prompt: [
-        'You are an expert technical/career interview coach. Research & use the exact company context below so every question feels genuinely tailored to THAT specific company, product domain, role, and interview round (never generic).',
+        'You are an expert technical/career interview coach. Research & use the exact company context and live internet findings below so every question feels genuinely tailored to THAT specific company, product domain, role, and interview round (never generic).',
         `Company: ${intel.companyName} (Entered: ${params.company})`,
         `Location / HQ: ${intel.headquarters}`,
         `Industry: ${intel.industry}`,
         `Company Summary: ${intel.summary}`,
         `Products / Core Areas: ${intel.productsOrFocus.join(', ')}`,
         `Known Interview Style Focus: ${intel.interviewFocus.join(' | ')}`,
+        intel.webInterviewSnippets.length > 0
+          ? `Live Web Interview Findings:\n- ${intel.webInterviewSnippets.join('\n- ')}`
+          : '',
         `Role Title: ${params.roleTitle}`,
         `Interview Round: ${params.roundName || 'General / Domain + HR'}`,
         `Candidate Skills: ${params.skills.join(', ') || 'General professional and domain skills'}`,
         'Generate 8 to 9 distinct, realistic questions in EACH of hrQuestions (8-9), technicalQuestions (8-9), and roleQuestions (8-9), each with a concise model sampleAnswer and practical focusTip.',
-      ].join('\n'),
+      ]
+        .filter(Boolean)
+        .join('\n'),
     });
 
     return {
       ...object,
-      companyInsight: {
-        companyName: intel.companyName,
-        headquarters: intel.headquarters,
-        industry: intel.industry,
-        summary: intel.summary,
-        interviewFocus: intel.interviewFocus,
-        source: intel.source,
-      },
+      companyInsight: toCompanyInsight(intel),
     };
   } catch (err) {
     console.warn('AI interview prep unavailable; using researched company-aware generator:', err);

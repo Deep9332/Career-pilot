@@ -204,9 +204,11 @@ export interface PrepQuestionItem {
 export interface CompanyInterviewInsight {
   companyName: string;
   headquarters?: string;
+  officialWebsite?: string;
   industry: string;
   summary: string;
   interviewFocus: string[];
+  webReferences?: Array<{ title: string; url: string }>;
   source: string;
 }
 

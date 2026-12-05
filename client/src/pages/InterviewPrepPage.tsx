@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Calendar,
+  ExternalLink,
   Eye,
   EyeOff,
   Lightbulb,
@@ -480,6 +481,26 @@ export function InterviewPrepPage() {
                       ))}
                     </div>
                   )}
+                  {prepData.companyInsight.webReferences &&
+                    prepData.companyInsight.webReferences.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1.5 border-t border-white/[0.06]">
+                        <span className="text-[11px] font-medium text-slate-400">
+                          Web Sources:
+                        </span>
+                        {prepData.companyInsight.webReferences.map((ref) => (
+                          <a
+                            key={ref.url}
+                            href={ref.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-md border border-blue-500/25 bg-blue-500/10 px-2 py-0.5 text-[11px] text-blue-300 hover:bg-blue-500/20 hover:text-blue-200 transition-colors"
+                          >
+                            {ref.title}
+                            <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
                 </div>
               )}
 
