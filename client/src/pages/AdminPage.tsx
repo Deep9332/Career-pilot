@@ -47,7 +47,7 @@ export function AdminPage() {
   const [replyingEmailId, setReplyingEmailId] = useState<string | null>(null);
   const [replySubject, setReplySubject] = useState('');
   const [replyBody, setReplyBody] = useState('');
-  const [syncProvider, setSyncProvider] = useState<'remotive' | 'adzuna'>('remotive');
+  const [syncProvider, setSyncProvider] = useState<'all' | 'remotive' | 'remoteok' | 'jobicy' | 'adzuna'>('all');
   const [syncQuery, setSyncQuery] = useState('');
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -453,11 +453,18 @@ export function AdminPage() {
                   <Label>Provider</Label>
                   <select
                     value={syncProvider}
-                    onChange={(e) => setSyncProvider(e.target.value as 'remotive' | 'adzuna')}
-                    className="flex h-10 rounded-lg border border-white/20 accent-blue-500 bg-white px-3 text-sm"
+                    onChange={(e) =>
+                      setSyncProvider(
+                        e.target.value as 'all' | 'remotive' | 'remoteok' | 'jobicy' | 'adzuna'
+                      )
+                    }
+                    className="flex h-10 rounded-xl border border-white/[0.12] bg-[#181D2A] px-3 text-sm text-white"
                   >
+                    <option value="all">All Live Feeds (Remotive + RemoteOK + Jobicy)</option>
                     <option value="remotive">Remotive (Global Remote)</option>
-                    <option value="adzuna">Adzuna (India)</option>
+                    <option value="remoteok">RemoteOK (Global Remote)</option>
+                    <option value="jobicy">Jobicy (Global Remote)</option>
+                    <option value="adzuna">Adzuna (India / Country API)</option>
                   </select>
                 </div>
                 <div>

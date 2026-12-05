@@ -24,7 +24,7 @@ import { notificationsRouter } from './routes/notifications.js';
 import { profileRouter } from './routes/profile.js';
 import { resumeRouter } from './routes/resume.js';
 import { syncGmailInbox } from './services/email-inbox.service.js';
-import { seedCuratedJobs } from './scripts/seed-more-jobs.js';
+import { syncJobsFromSource } from './services/job.service.js';
 import { ensureAdminAndCleanDemoUsers } from './scripts/seed-admin.js';
 
 initServerSentry();
@@ -115,9 +115,21 @@ const server = app.listen(env.PORT, () => {
     console.error('Failed to start pg-boss workers:', err);
   });
 
-  void seedCuratedJobs()
-    .then((r) => console.log(`[Jobs Seed] ${r.insertedOrUpdated} curated jobs populated.`))
-    .catch((err) => console.error('[Jobs Seed] Failed:', err));
+  void prisma.job
+    .deleteMany({ where: { source: 'careerpilot-curated' } })
+    .then(async (deleted) => {
+      if (deleted.count > 0) {
+        console.log(`[Jobs Cleanup] Removed ${deleted.count} non-live curated demo jobs.`);
+      }
+      const liveCount = await prisma.job.count({ where: { isActive: true } });
+      if (liveCount < 40) {
+        const synced = await syncJobsFromSource({ provider: 'all' });
+        console.log(
+          `[Live Jobs Sync] Fetched ${synced.fetchedCount} real jobs (${synced.newCount} new).`
+        );
+      }
+    })
+    .catch((err) => console.error('[Live Jobs Init] Failed:', err));
 
   void ensureAdminAndCleanDemoUsers()
     .catch((err) => console.error('[Admin Seed] Failed:', err));

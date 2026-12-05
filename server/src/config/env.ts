@@ -45,7 +45,7 @@ const envSchema = z.object({
   GROQ_MODEL: z.string().default('openai/gpt-oss-120b'),
   GEMINI_API_KEY: z.string().optional().default(''),
   GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
-  JOB_API_PROVIDER: z.enum(['remotive', 'adzuna']).default('remotive'),
+  JOB_API_PROVIDER: z.enum(['all', 'remotive', 'remoteok', 'jobicy', 'adzuna']).default('all'),
   JOB_API_APP_ID: z.string().optional().default(''),
   JOB_API_KEY: z.string().optional().default(''),
   JOB_API_COUNTRY: z.string().default('in'),

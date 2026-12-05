@@ -30,3 +30,10 @@ export function stripHtml(input: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/** Parses external date strings safely, returning null when missing or invalid. */
+export function parseSafeDate(value?: string | null): Date | null {
+  if (!value) return null;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
