@@ -95,8 +95,8 @@ export function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-slate-600">
-        <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+      <div className="flex items-center gap-2 text-sm text-slate-400">
+        <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
         <span>Loading profile...</span>
       </div>
     );

@@ -64,14 +64,19 @@ async function applyAnalysisToProfile(
     updatedFields.push('skills');
   }
 
-  if (!profile.headline && analysis.suggestedHeadline?.trim()) {
+  if (!profile.headline?.trim() && analysis.suggestedHeadline?.trim()) {
     updateData.headline = analysis.suggestedHeadline.trim().slice(0, 180);
     updatedFields.push('headline');
   }
 
-  if (!profile.location && analysis.location?.trim()) {
+  if (!profile.location?.trim() && analysis.location?.trim()) {
     updateData.location = analysis.location.trim().slice(0, 120);
     updatedFields.push('location');
+  }
+
+  if (profile.preferredLocations.length === 0 && analysis.location?.trim()) {
+    updateData.preferredLocations = [analysis.location.trim().slice(0, 80)];
+    updatedFields.push('preferredLocations');
   }
 
   if (
@@ -83,7 +88,7 @@ async function applyAnalysisToProfile(
     updatedFields.push('experienceYears');
   }
 
-  if (!profile.experienceSummary && analysis.experienceSummary?.trim()) {
+  if (!profile.experienceSummary?.trim() && analysis.experienceSummary?.trim()) {
     updateData.experienceSummary = analysis.experienceSummary.trim().slice(0, 2000);
     updatedFields.push('experienceSummary');
   }
@@ -93,8 +98,17 @@ async function applyAnalysisToProfile(
     updatedFields.push('preferredRoles');
   }
 
-  const hasEducation = Array.isArray(profile.education) && profile.education.length > 0;
-  if (!hasEducation && analysis.education?.length) {
+  const validExistingEdu = Array.isArray(profile.education)
+    ? profile.education.filter(
+        (e) =>
+          e &&
+          typeof e === 'object' &&
+          'degree' in e &&
+          typeof (e as { degree?: string }).degree === 'string' &&
+          Boolean((e as { degree?: string }).degree?.trim())
+      )
+    : [];
+  if (validExistingEdu.length === 0 && analysis.education?.length) {
     updateData.education = analysis.education.slice(0, 5) as unknown as Prisma.InputJsonValue;
     updatedFields.push('education');
   }
@@ -249,37 +263,40 @@ export async function analyzeUserResume(
   };
 }
 
-/** Merges extracted resume skills into the user's Profile.skills without duplicates. */
+/** Merges extracted resume skills and profile details (education, location, summary, roles) into Profile. */
 export async function syncResumeSkillsToProfile(userId: string, resumeId: string) {
   const resume = await prisma.resume.findFirst({
     where: { id: resumeId, userId },
-    select: { id: true, extractedSkills: true },
+    select: { id: true, extractedSkills: true, extractedText: true },
   });
 
   if (!resume) {
     throw new AppError(404, 'RESUME_NOT_FOUND', 'Resume not found');
   }
 
-  if (resume.extractedSkills.length === 0) {
+  const fallbackDetails = analyzeResumeFallback(resume.extractedText || '');
+  const mergedSkills = Array.from(
+    new Set([...resume.extractedSkills, ...fallbackDetails.extractedSkills])
+  );
+
+  if (mergedSkills.length === 0 && !fallbackDetails.education?.length && !fallbackDetails.location) {
     throw new AppError(
       400,
       'NO_EXTRACTED_SKILLS',
-      'Run resume analysis first before syncing skills to your profile'
+      'Run resume analysis first before syncing details to your profile'
     );
   }
 
-  const { addedSkillsCount } = await applyAnalysisToProfile(userId, {
-    extractedSkills: resume.extractedSkills,
-    strengths: [],
-    missingInfo: [],
-    suggestions: [],
+  const { addedSkillsCount, updatedFields } = await applyAnalysisToProfile(userId, {
+    ...fallbackDetails,
+    extractedSkills: mergedSkills,
   });
 
   const updatedProfile = await prisma.profile.findUniqueOrThrow({
     where: { userId },
   });
 
-  return { profile: updatedProfile, addedCount: addedSkillsCount };
+  return { profile: updatedProfile, addedCount: addedSkillsCount, updatedFields };
 }
 
 /** Deletes a user-owned resume from both private storage and PostgreSQL. */

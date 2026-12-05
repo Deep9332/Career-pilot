@@ -25,6 +25,21 @@ import { Input } from '@/components/ui/input';
 import { api, getErrorMessage } from '@/lib/api';
 import type { ResumeItem } from '@/types';
 
+function formatFieldNames(fields?: string[]): string {
+  if (!fields || fields.length === 0) return '';
+  const labels: Record<string, string> = {
+    skills: 'Skills',
+    headline: 'Headline',
+    location: 'Location',
+    preferredLocations: 'Preferred Locations',
+    experienceYears: 'Years of Experience',
+    experienceSummary: 'Experience Summary',
+    preferredRoles: 'Preferred Roles',
+    education: 'Education',
+  };
+  return fields.map((f) => labels[f] || f).join(', ');
+}
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -71,12 +86,12 @@ export function ResumeAnalyzerPage() {
       setUploadError(null);
       const synced = data.autoSynced;
       const skillCount = data.resume.extractedSkills.length;
-      const addedText =
-        synced && synced.addedSkillsCount > 0
-          ? ` Auto-synced ${synced.addedSkillsCount} skill(s) to My Profile & unlocked skill-matched jobs!`
-          : skillCount > 0
-            ? ' Skills synced with My Profile & matched jobs ready!'
-            : '';
+      const fieldSummary = formatFieldNames(synced?.updatedFields);
+      const addedText = fieldSummary
+        ? ` Auto-filled My Profile (${fieldSummary}).`
+        : skillCount > 0
+          ? ' Profile is already synced with your resume.'
+          : '';
       setActionMessage({
         type: 'success',
         text: `Resume uploaded & analyzed (${skillCount} skills detected).${addedText}`,
@@ -107,13 +122,12 @@ export function ResumeAnalyzerPage() {
       return res.data;
     },
     onSuccess: (data) => {
-      const added = data.autoSynced?.addedSkillsCount ?? 0;
+      const fieldSummary = formatFieldNames(data.autoSynced?.updatedFields);
       setActionMessage({
         type: 'success',
-        text:
-          added > 0
-            ? `Resume analysis completed & synced ${added} new skill(s) to My Profile.`
-            : 'Resume analysis completed and synced with your profile.',
+        text: fieldSummary
+          ? `Resume analysis completed & auto-filled My Profile (${fieldSummary}).`
+          : 'Resume analysis completed and synced with your profile.',
       });
       void queryClient.invalidateQueries({ queryKey: ['resumes'] });
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
@@ -130,18 +144,22 @@ export function ResumeAnalyzerPage() {
 
   const syncMutation = useMutation({
     mutationFn: async (resumeId: string) => {
-      const res = await api.post<{ addedCount: number }>(`/api/resume/${resumeId}/sync-skills`);
+      const res = await api.post<{ addedCount: number; updatedFields?: string[] }>(
+        `/api/resume/${resumeId}/sync-skills`
+      );
       return res.data;
     },
     onSuccess: (data) => {
+      const fieldSummary = formatFieldNames(data.updatedFields);
       setActionMessage({
         type: 'success',
-        text:
-          data.addedCount > 0
-            ? `Synced ${data.addedCount} new skill(s) to My Profile.`
-            : 'All extracted skills are already in My Profile.',
+        text: fieldSummary
+          ? `Synced resume details to My Profile (${fieldSummary}).`
+          : 'All resume details (skills, education, summary & location) are already in My Profile.',
       });
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
+      void queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (err) => {
       setActionMessage({
@@ -222,13 +240,21 @@ export function ResumeAnalyzerPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span>{actionMessage.text}</span>
                 {actionMessage.type === 'success' && (
-                  <Link to="/jobs">
-                    <Button size="sm" variant="secondary">
-                      <Search className="h-3.5 w-3.5" />
-                      View Matching Jobs
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Button>
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link to="/profile">
+                      <Button size="sm" variant="outline">
+                        Check My Profile
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </Link>
+                    <Link to="/jobs">
+                      <Button size="sm" variant="secondary">
+                        <Search className="h-3.5 w-3.5" />
+                        View Matching Jobs
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </Link>
+                  </div>
                 )}
               </div>
             </Alert>
