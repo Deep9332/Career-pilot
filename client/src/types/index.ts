@@ -201,10 +201,19 @@ export interface PrepQuestionItem {
   focusTip: string;
 }
 
+export interface CompanyInterviewInsight {
+  companyName: string;
+  industry: string;
+  summary: string;
+  interviewFocus: string[];
+  source: string;
+}
+
 export interface InterviewPrepData {
   hrQuestions: PrepQuestionItem[];
   technicalQuestions: PrepQuestionItem[];
   roleQuestions: PrepQuestionItem[];
+  companyInsight?: CompanyInterviewInsight;
 }
 
 export interface InterviewItem {

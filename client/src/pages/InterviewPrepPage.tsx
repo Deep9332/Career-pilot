@@ -441,6 +441,35 @@ export function InterviewPrepPage() {
 
           {prepData && (
             <div className="space-y-5 pt-2">
+              {prepData.companyInsight && (
+                <div className="rounded-2xl border border-blue-500/25 bg-blue-950/20 p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-white">
+                        {prepData.companyInsight.companyName}
+                      </span>
+                      <Badge variant="blue">{prepData.companyInsight.industry}</Badge>
+                    </div>
+                    <Badge variant="emerald">{prepData.companyInsight.source}</Badge>
+                  </div>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {prepData.companyInsight.summary}
+                  </p>
+                  {prepData.companyInsight.interviewFocus.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {prepData.companyInsight.interviewFocus.map((focus) => (
+                        <span
+                          key={focus}
+                          className="rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-300"
+                        >
+                          Focus: {focus}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="flex flex-wrap gap-2 border-b border-white/[0.08] pb-4">
                 <Button
                   size="sm"
