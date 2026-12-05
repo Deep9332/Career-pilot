@@ -1,7 +1,9 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { requireAuth } from '../middleware/auth.js';
 import { validateRequest } from '../middleware/validate.js';
 import {
+  deleteUserInboxEmail,
   listUserInboxEmails,
   receiveInboundEmail,
   receiveInboundEmailSchema,
@@ -71,4 +73,21 @@ emailsRouter.post('/sync-gmail', async (_req, res, next) => {
     next(err);
   }
 });
+
+emailsRouter.delete(
+  '/:id',
+  validateRequest({ params: z.object({ id: z.string().min(1) }) }),
+  async (req, res, next) => {
+    try {
+      const result = await deleteUserInboxEmail(
+        req.user!.id,
+        req.user!.email,
+        String(req.params.id)
+      );
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 

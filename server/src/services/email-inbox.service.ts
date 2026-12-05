@@ -198,7 +198,7 @@ export async function receiveInboundEmail(
   return record;
 }
 
-export async function listUserInboxEmails(userId: string, userEmail: string) {
+function buildUserInboxWhere(userId: string, userEmail: string) {
   const filters: Array<Record<string, unknown>> = [
     { userId },
     { recipientEmail: userEmail },
@@ -206,14 +206,31 @@ export async function listUserInboxEmails(userId: string, userEmail: string) {
   if (env.GMAIL_USER) {
     filters.push({ recipientEmail: env.GMAIL_USER });
   }
+  return { OR: filters };
+}
 
+export async function listUserInboxEmails(userId: string, userEmail: string) {
   return prisma.inboundEmail.findMany({
-    where: {
-      OR: filters,
-    },
+    where: buildUserInboxWhere(userId, userEmail),
     orderBy: { createdAt: 'desc' },
     take: 50,
   });
+}
+
+export async function deleteUserInboxEmail(userId: string, userEmail: string, emailId: string) {
+  const existing = await prisma.inboundEmail.findFirst({
+    where: {
+      AND: [{ id: emailId }, buildUserInboxWhere(userId, userEmail)],
+    },
+    select: { id: true },
+  });
+
+  if (!existing) {
+    throw new AppError(404, 'NOT_FOUND', 'Email not found');
+  }
+
+  await prisma.inboundEmail.delete({ where: { id: existing.id } });
+  return { deletedId: existing.id };
 }
 
 const CAREER_RELEVANCE_TERMS = [
@@ -452,5 +469,18 @@ export async function generateAdminReplyDraft(emailId: string) {
     subject: email.subject,
     body: email.body,
   });
+}
+
+export async function deleteAdminInboundEmail(emailId: string) {
+  const existing = await prisma.inboundEmail.findUnique({
+    where: { id: emailId },
+    select: { id: true },
+  });
+  if (!existing) {
+    throw new AppError(404, 'NOT_FOUND', 'Inbound email not found');
+  }
+
+  await prisma.inboundEmail.delete({ where: { id: existing.id } });
+  return { deletedId: existing.id };
 }
 

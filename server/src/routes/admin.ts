@@ -18,6 +18,7 @@ import { adminCreateJobSchema, adminUpdateUserSchema } from '../services/admin.s
 import {
   adminReplyEmailSchema,
   adminReplyToInboundEmail,
+  deleteAdminInboundEmail,
   generateAdminReplyDraft,
   listAdminInboundEmails,
   syncGmailInbox,
@@ -149,3 +150,16 @@ adminRouter.post('/emails/sync-gmail', async (_req, res, next) => {
     next(err);
   }
 });
+
+adminRouter.delete(
+  '/emails/:id',
+  validateRequest({ params: z.object({ id: z.string().min(1) }) }),
+  async (req, res, next) => {
+    try {
+      const result = await deleteAdminInboundEmail(String(req.params.id));
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  }
+);

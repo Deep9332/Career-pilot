@@ -9,6 +9,7 @@ import {
   Mail,
   RefreshCw,
   Send,
+  Trash2,
   UserCheck,
 } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
@@ -75,6 +76,18 @@ export function InboxPage() {
         text: `Gmail sync complete: ${res.synced} new email(s) imported, ${res.skipped} skipped.`,
       });
       void queryClient.invalidateQueries({ queryKey: ['emails', 'inbox'] });
+    },
+    onError: (err) => setNotice({ type: 'error', text: getErrorMessage(err) }),
+  });
+
+  const deleteEmailMutation = useMutation({
+    mutationFn: async (emailId: string) => {
+      await api.delete(`/api/emails/${emailId}`);
+    },
+    onSuccess: () => {
+      setNotice({ type: 'success', text: 'Email deleted from inbox.' });
+      void queryClient.invalidateQueries({ queryKey: ['emails', 'inbox'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'emails'] });
     },
     onError: (err) => setNotice({ type: 'error', text: getErrorMessage(err) }),
   });
@@ -214,7 +227,7 @@ export function InboxPage() {
                           {new Date(item.createdAt).toLocaleString()}
                         </p>
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {item.importance === 'IMPORTANT' ? (
                           <Badge variant="rose" className="gap-1">
                             <AlertTriangle className="h-3 w-3" /> Important
@@ -237,6 +250,15 @@ export function InboxPage() {
                             <CheckCircle2 className="h-3 w-3" /> Admin Replied
                           </Badge>
                         )}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={deleteEmailMutation.isPending}
+                          onClick={() => deleteEmailMutation.mutate(item.id)}
+                          aria-label={`Delete email ${item.subject}`}
+                        >
+                          <Trash2 className="h-4 w-4 text-rose-400" />
+                        </Button>
                       </div>
                     </div>
 

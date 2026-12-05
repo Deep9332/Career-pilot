@@ -179,6 +179,22 @@ export function AdminPage() {
     onError: (err) => setNotice({ type: 'error', text: getErrorMessage(err) }),
   });
 
+  const deleteEmailMutation = useMutation({
+    mutationFn: async (emailId: string) => {
+      await api.delete(`/api/admin/emails/${emailId}`);
+      return emailId;
+    },
+    onSuccess: (deletedId) => {
+      if (replyingEmailId === deletedId) {
+        setReplyingEmailId(null);
+      }
+      setNotice({ type: 'success', text: 'Email deleted.' });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'emails'] });
+      void queryClient.invalidateQueries({ queryKey: ['emails', 'inbox'] });
+    },
+    onError: (err) => setNotice({ type: 'error', text: getErrorMessage(err) }),
+  });
+
   const updateUserMutation = useMutation({
     mutationFn: async (params: { id: string; isActive?: boolean; role?: UserRole }) => {
       await api.patch(`/api/admin/users/${params.id}`, {
@@ -628,12 +644,12 @@ export function AdminPage() {
                 emailDesk.emails.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-white/[0.08] bg-white p-4 space-y-3"
+                    className="rounded-2xl border border-white/[0.08] bg-[#181D2A] p-4 space-y-3"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <p className="font-medium text-white">{item.subject}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-400">
                           From: {item.senderName ? `${item.senderName} <${item.senderEmail}>` : item.senderEmail} → {item.recipientEmail} ·{' '}
                           {new Date(item.createdAt).toLocaleString()}
                         </p>
@@ -664,31 +680,31 @@ export function AdminPage() {
                       </div>
                     </div>
 
-                    <p className="text-sm text-slate-700 whitespace-pre-wrap rounded-lg bg-white/[0.03] p-3 border border-slate-100">
+                    <p className="text-sm text-slate-200 whitespace-pre-wrap rounded-xl bg-[#0E1117] p-3.5 border border-white/[0.08]">
                       {item.body}
                     </p>
 
                     {item.importanceReason && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-400">
                         Criteria match: {item.importanceReason}
                       </p>
                     )}
 
                     {item.replyBody && (
-                      <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 space-y-1">
-                        <p className="text-xs font-semibold text-emerald-800">
+                      <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/25 p-3.5 space-y-1">
+                        <p className="text-xs font-semibold text-emerald-400">
                           Sent Reply ({item.repliedBy === 'AUTO_AI' ? 'Auto AI' : item.repliedBy || 'Admin'})
                         </p>
-                        <p className="text-sm text-emerald-950 whitespace-pre-wrap">
+                        <p className="text-sm text-slate-200 whitespace-pre-wrap">
                           {item.replyBody}
                         </p>
                       </div>
                     )}
 
                     {replyingEmailId === item.id ? (
-                      <div className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-3 space-y-3">
+                      <div className="rounded-xl border border-white/[0.08] bg-[#0E1117] p-3.5 space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-slate-700">
+                          <span className="text-xs font-semibold text-slate-300">
                             Manual Reply to {item.senderEmail}
                           </span>
                           <Button
@@ -711,7 +727,7 @@ export function AdminPage() {
                           value={replyBody}
                           onChange={(e) => setReplyBody(e.target.value)}
                           placeholder="Write your manual reply..."
-                          className="w-full rounded-md border border-white/[0.08] bg-white px-3 py-2 text-sm"
+                          className="w-full rounded-xl border border-white/[0.12] bg-[#131722] px-3 py-2 text-sm text-slate-100"
                         />
                         <div className="flex justify-end gap-2">
                           <Button
@@ -736,7 +752,17 @@ export function AdminPage() {
                         </div>
                       </div>
                     ) : (
-                      <div className="flex justify-end">
+                      <div className="flex items-center justify-end gap-2">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={deleteEmailMutation.isPending}
+                          onClick={() => deleteEmailMutation.mutate(item.id)}
+                          aria-label={`Delete email ${item.subject}`}
+                        >
+                          <Trash2 className="mr-1.5 h-3.5 w-3.5 text-rose-400" />
+                          <span className="text-rose-400">Delete</span>
+                        </Button>
                         <Button
                           size="sm"
                           variant={item.status === 'NEEDS_ADMIN_REPLY' ? 'primary' : 'outline'}
