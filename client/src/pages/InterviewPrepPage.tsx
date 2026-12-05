@@ -6,6 +6,7 @@ import {
   EyeOff,
   Lightbulb,
   Loader2,
+  MapPin,
   MessageSquareCode,
   Plus,
   Send,
@@ -327,10 +328,16 @@ export function InterviewPrepPage() {
                     className="py-3.5 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-3"
                   >
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-sm text-white">
                           {iv.roleTitle} — {iv.company}
                         </span>
+                        {iv.prepQuestions?.companyInsight?.headquarters && (
+                          <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[11px] text-slate-300">
+                            <MapPin className="h-3 w-3 text-blue-400 shrink-0" />
+                            {iv.prepQuestions.companyInsight.headquarters}
+                          </span>
+                        )}
                         <Badge variant={statusBadgeVariant[iv.status]}>{iv.status}</Badge>
                       </div>
                       <p className="text-xs text-slate-400 mt-0.5">
@@ -448,6 +455,12 @@ export function InterviewPrepPage() {
                       <span className="text-sm font-semibold text-white">
                         {prepData.companyInsight.companyName}
                       </span>
+                      {prepData.companyInsight.headquarters && (
+                        <span className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-white/[0.05] px-2.5 py-0.5 text-xs text-slate-200">
+                          <MapPin className="h-3 w-3 text-blue-400 shrink-0" />
+                          {prepData.companyInsight.headquarters}
+                        </span>
+                      )}
                       <Badge variant="blue">{prepData.companyInsight.industry}</Badge>
                     </div>
                     <Badge variant="emerald">{prepData.companyInsight.source}</Badge>

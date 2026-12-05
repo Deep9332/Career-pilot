@@ -2,6 +2,7 @@ import { prisma } from '../config/prisma.js';
 
 export interface CompanyIntelligence {
   companyName: string;
+  headquarters: string;
   industry: string;
   summary: string;
   productsOrFocus: string[];
@@ -18,6 +19,7 @@ export interface CompanyIntelligence {
 interface CuratedCompanyProfile {
   aliases: string[];
   canonicalName: string;
+  headquarters: string;
   industry: string;
   summary: string;
   productsOrFocus: string[];
@@ -29,6 +31,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
   {
     aliases: ['razorpay'],
     canonicalName: 'Razorpay',
+    headquarters: 'Koramangala, Bengaluru, India',
     industry: 'Fintech & Digital Payments',
     summary: 'Leading Indian fintech platform powering payment gateways, UPI infrastructure, payouts (RazorpayX), and business banking for merchants.',
     productsOrFocus: ['Payment Gateway & Checkout', 'UPI & Webhook Processing', 'RazorpayX Banking', 'Fraud & Risk Engines'],
@@ -43,6 +46,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
   {
     aliases: ['swiggy'],
     canonicalName: 'Swiggy',
+    headquarters: 'Bellandur, Bengaluru, India',
     industry: 'Food Delivery & Quick Commerce',
     summary: 'Indian on-demand convenience platform operating Swiggy Food Delivery, Instamart quick commerce, and hyperlocal logistics across cities.',
     productsOrFocus: ['Food Delivery Marketplace', 'Swiggy Instamart', 'Real-time Rider Dispatch', 'ETA & Surge Pricing'],
@@ -57,6 +61,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
   {
     aliases: ['zomato', 'blinkit'],
     canonicalName: 'Zomato / Blinkit',
+    headquarters: 'Gurugram, Haryana, India',
     industry: 'Food Tech & Quick Commerce',
     summary: 'Indian food delivery and 10-minute quick-commerce ecosystem managing live restaurant menus, dark-store inventory, and fleet logistics.',
     productsOrFocus: ['Live Menu & Catalog Sync', '10-Min Dark Store Fulfillment', 'Fleet Routing & Dispatch'],
@@ -71,6 +76,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
   {
     aliases: ['zoho', 'zoho corporation'],
     canonicalName: 'Zoho Corporation',
+    headquarters: 'Guduvancheri, Chennai, India',
     industry: 'SaaS & Enterprise Cloud Suite',
     summary: 'Global B2B software company built from India offering 55+ integrated business apps including Zoho CRM, Books, Mail, People, and Creator.',
     productsOrFocus: ['Zoho CRM & Desk', 'Zoho Books Finance', 'Multi-Tenant Cloud SaaS', 'Custom Workflow Engines'],
@@ -85,6 +91,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
   {
     aliases: ['freshworks'],
     canonicalName: 'Freshworks',
+    headquarters: 'Perungudi, Chennai, India',
     industry: 'B2B SaaS & Customer Experience',
     summary: 'Enterprise SaaS platform providing Freshdesk, Freshsales, and Freshservice for customer support, CRM, and IT service management.',
     productsOrFocus: ['Freshdesk Omnichannel', 'Freshsales CRM', 'ITSM & AI Workflows'],
@@ -99,6 +106,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
   {
     aliases: ['flipkart'],
     canonicalName: 'Flipkart',
+    headquarters: 'Bellandur, Bengaluru, India',
     industry: 'E-Commerce & Supply Chain',
     summary: 'One of India’s largest e-commerce marketplaces handling massive catalog search, flash sales (Big Billion Days), payments, and Ekart logistics.',
     productsOrFocus: ['Marketplace Catalog & Search', 'Flash Sale Checkout', 'Ekart Logistics & Fulfilment'],
@@ -113,6 +121,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
   {
     aliases: ['tcs', 'tata consultancy services'],
     canonicalName: 'Tata Consultancy Services (TCS)',
+    headquarters: 'Fort, Mumbai, India',
     industry: 'IT Services & Enterprise Consulting',
     summary: 'Global IT services, consulting, and enterprise digital transformation leader serving banking, retail, healthcare, and telecom clients worldwide.',
     productsOrFocus: ['Enterprise App Modernization', 'Cloud Migration & ERP', 'Core Banking & Client Delivery'],
@@ -125,8 +134,39 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     },
   },
   {
-    aliases: ['infosys', 'wipro', 'hcl', 'tech mahindra', 'cognizant', 'capgemini', 'accenture'],
+    aliases: ['infosys'],
+    canonicalName: 'Infosys',
+    headquarters: 'Electronics City, Bengaluru, India',
+    industry: 'IT Services & Digital Consulting',
+    summary: 'Global enterprise technology consulting and digital services company helping global clients modernize cloud, data, and core software platforms.',
+    productsOrFocus: ['Infosys Cobalt Cloud', 'Topaz AI & Data', 'Enterprise Delivery'],
+    interviewFocus: ['Core OOP, SQL, DBMS & API fundamentals', 'Testing & maintainable code structure', 'Client communication'],
+    domainScenarios: {
+      technical: 'Optimizing relational queries, REST APIs, and exception handling in a multi-module enterprise application',
+      architecture: 'Integrating modern microservices smoothly into legacy enterprise client architectures',
+      roleChallenge: 'Balancing sprint velocity with strict client SLAs, security reviews, and clean documentation',
+      cultureNote: 'Continuous learning, accountability, and collaborative global delivery',
+    },
+  },
+  {
+    aliases: ['wipro'],
+    canonicalName: 'Wipro',
+    headquarters: 'Sarjapur Road, Bengaluru, India',
+    industry: 'IT Services & Cloud Engineering',
+    summary: 'Indian multinational IT consulting and business process services company delivering cloud, cybersecurity, and enterprise engineering solutions.',
+    productsOrFocus: ['Wipro FullStride Cloud', 'Enterprise Digital Engineering', 'Managed Security & QA'],
+    interviewFocus: ['Strong fundamentals (OOP, SQL, APIs, testing)', 'Client requirement clarity & documentation', 'Reliable sprint execution'],
+    domainScenarios: {
+      technical: 'Ensuring clean API contracts, automated regression testing, and predictable defect resolution across sprints',
+      architecture: 'Integrating new cloud microservices securely with existing enterprise directories and databases',
+      roleChallenge: 'Balancing fast client delivery expectations with code quality and security compliance',
+      cultureNote: 'Integrity, continuous upskilling, and client-centric teamwork',
+    },
+  },
+  {
+    aliases: ['hcl', 'tech mahindra', 'cognizant', 'capgemini', 'accenture'],
     canonicalName: 'Enterprise IT & Consulting',
+    headquarters: 'Noida / Bengaluru / Pune, India',
     industry: 'IT Services, Cloud & Digital Consulting',
     summary: 'Global technology consulting and delivery organization delivering cloud, software engineering, data, and managed services for Fortune 500 enterprises.',
     productsOrFocus: ['Cloud & DevOps Transformation', 'Enterprise Full-Stack Delivery', 'Data & QA Automation'],
@@ -141,6 +181,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
   {
     aliases: ['google', 'alphabet'],
     canonicalName: 'Google',
+    headquarters: 'Mountain View, CA · India: Bengaluru / Hyderabad',
     industry: 'Search, Cloud, AI & Consumer Platforms',
     summary: 'Global technology leader in Search, YouTube, Android, Chrome, Google Cloud, and frontier AI systems operating at planetary scale.',
     productsOrFocus: ['Search & Ads', 'Google Cloud & Workspace', 'Android & Chrome', 'Gemini & Large-Scale AI'],
@@ -155,6 +196,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
   {
     aliases: ['amazon', 'aws'],
     canonicalName: 'Amazon',
+    headquarters: 'Seattle, WA · India: Bengaluru / Hyderabad',
     industry: 'E-Commerce, Cloud (AWS) & Logistics',
     summary: 'Global e-commerce and cloud computing leader driven by AWS infrastructure, marketplace scale, and Amazon’s 16 Leadership Principles.',
     productsOrFocus: ['Amazon Marketplace', 'AWS Cloud Infrastructure', 'Fulfillment & Prime'],
@@ -169,6 +211,7 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
   {
     aliases: ['microsoft'],
     canonicalName: 'Microsoft',
+    headquarters: 'Redmond, WA · India: Hyderabad / Bengaluru',
     industry: 'Cloud (Azure), Productivity & AI Platforms',
     summary: 'Global enterprise software, cloud (Azure), developer tools (GitHub, VS Code), and AI copilot leader focused on growth mindset.',
     productsOrFocus: ['Microsoft Azure', 'Microsoft 365 & Copilot', 'GitHub & Developer Ecosystem'],
@@ -181,17 +224,63 @@ const CURATED_COMPANIES: CuratedCompanyProfile[] = [
     },
   },
   {
-    aliases: ['paytm', 'phonepe', 'cred', 'zerodha', 'groww'],
-    canonicalName: 'Indian Fintech & WealthTech',
-    industry: 'Fintech, UPI & Financial Services',
-    summary: 'High-scale Indian consumer fintech platform operating UPI payments, credit, broking, or wealth products under strict regulatory standards.',
-    productsOrFocus: ['High-Volume UPI / Trading Flows', 'KYC & Regulatory Compliance', 'Real-Time Risk Monitoring'],
-    interviewFocus: ['Transactional consistency & database locking', 'Zero-downtime releases & audit trails', 'Latency optimization for mobile users'],
+    aliases: ['phonepe'],
+    canonicalName: 'PhonePe',
+    headquarters: 'Bellandur, Bengaluru, India',
+    industry: 'Fintech, UPI & Digital Payments',
+    summary: 'One of India’s largest UPI digital payments and financial services platforms processing billions of monthly merchant and P2P transactions.',
+    productsOrFocus: ['UPI Payments Engine', 'Merchant QR & Switch', 'Insurance & Wealth'],
+    interviewFocus: ['High-throughput concurrency & database locking', 'Zero-downtime releases & payment idempotency', 'Low latency on mobile networks'],
     domainScenarios: {
-      technical: 'Preventing race conditions during concurrent wallet/account updates or order placements',
-      architecture: 'Designing an auditable, idempotent transaction ledger with real-time anomaly alerts',
-      roleChallenge: 'Shipping user-friendly financial features without violating strict compliance and security rules',
-      cultureNote: 'High trust, precision under scale, and strong engineering ownership',
+      technical: 'Preventing race conditions during high-volume UPI concurrent transactions at PhonePe',
+      architecture: 'Designing an auditable, idempotent payment ledger with real-time anomaly alerts',
+      roleChallenge: 'Shipping reliable financial flows under strict NPCI & RBI compliance SLAs',
+      cultureNote: 'Precision at massive scale, customer trust, and engineering ownership',
+    },
+  },
+  {
+    aliases: ['paytm'],
+    canonicalName: 'Paytm',
+    headquarters: 'Sector 136, Noida, India',
+    industry: 'Fintech, Payments & Commerce',
+    summary: 'Indian digital payments and financial services pioneer supporting UPI, Soundbox merchant hardware, wallets, and lending distribution.',
+    productsOrFocus: ['Paytm UPI & Soundbox', 'Merchant Settlements', 'Financial Services'],
+    interviewFocus: ['Transactional consistency & audit logs', 'Payment webhook reconciliation', 'Mobile reliability'],
+    domainScenarios: {
+      technical: 'Reconciling asynchronous bank settlement callbacks reliably at Paytm',
+      architecture: 'Designing merchant payment alerts and instant settlement tracking pipelines',
+      roleChallenge: 'Maintaining rock-solid uptime and regulatory compliance across consumer and merchant flows',
+      cultureNote: 'Speed, execution focus, and merchant-first problem solving',
+    },
+  },
+  {
+    aliases: ['cred', 'zerodha', 'groww'],
+    canonicalName: 'CRED / WealthTech',
+    headquarters: 'Indiranagar / Koramangala, Bengaluru, India',
+    industry: 'Fintech, Credit & WealthTech',
+    summary: 'High-trust Indian fintech platform focused on credit, stock broking, mutual funds, and high-reliability financial workflows.',
+    productsOrFocus: ['Order / Ledger Engines', 'KYC & Regulatory Flows', 'Real-Time Risk Alerts'],
+    interviewFocus: ['Zero-error transactional integrity', 'Clean system design & observability', 'Security and user trust'],
+    domainScenarios: {
+      technical: 'Ensuring atomic balance/order updates under concurrent API calls',
+      architecture: 'Designing a resilient audit trail and portfolio/statement computation pipeline',
+      roleChallenge: 'Simplifying complex financial journeys without sacrificing security checks',
+      cultureNote: 'Craftsmanship, high engineering standards, and financial precision',
+    },
+  },
+  {
+    aliases: ['stripe'],
+    canonicalName: 'Stripe',
+    headquarters: 'South San Francisco, CA & Dublin',
+    industry: 'Global Payments Infrastructure',
+    summary: 'Global financial infrastructure platform providing APIs for online payments, billing, subscriptions, Connect marketplaces, and fraud prevention.',
+    productsOrFocus: ['Payments & Checkout APIs', 'Stripe Connect & Billing', 'Radar Fraud Prevention'],
+    interviewFocus: ['Practical bug-hunting / API integration coding', 'Idempotency keys & webhook reliability', 'Developer experience & API clarity'],
+    domainScenarios: {
+      technical: 'Handling idempotent retries, webhook signature verification, and partial failures cleanly',
+      architecture: 'Designing a multi-currency ledger and webhook delivery queue with exponential backoff',
+      roleChallenge: 'Maintaining backward-compatible, crystal-clear developer APIs across global payment rails',
+      cultureNote: 'Users first, meticulous craft, and clear written reasoning',
     },
   },
 ];
@@ -219,6 +308,14 @@ function inferIndustryFromText(text: string): string {
   return 'Technology & Business Operations';
 }
 
+function extractHeadquartersFromText(text: string): string | null {
+  const match =
+    text.match(/headquartered in\s+([A-Z][A-Za-z\s.-]{2,40}(?:,\s*[A-Z][A-Za-z\s.-]{2,30})?)/i) ||
+    text.match(/based in\s+([A-Z][A-Za-z\s.-]{2,40}(?:,\s*[A-Z][A-Za-z\s.-]{2,30})?)/i);
+  if (!match?.[1]) return null;
+  return match[1].replace(/[.;].*$/, '').trim();
+}
+
 function buildDynamicScenarios(companyName: string, industry: string, summary: string): CompanyIntelligence['domainScenarios'] {
   return {
     technical: `Solving real data consistency, error-handling, and performance issues relevant to ${companyName} (${industry})`,
@@ -230,8 +327,12 @@ function buildDynamicScenarios(companyName: string, industry: string, summary: s
 
 function isBiographyArticle(description?: string, extract?: string): boolean {
   const combined = `${description || ''} ${extract || ''}`.toLowerCase();
-  return /\b(born \d{4}|entrepreneur|politician|actor|actress|cricketer|singer|founder of)\b/.test(combined) &&
-    !/\b(is an?|was an?)\b[^.]{0,60}\b(company|corporation|platform|startup|firm|enterprise|bank|provider)\b/.test(combined);
+  return (
+    /\b(born \d{4}|entrepreneur|politician|actor|actress|cricketer|singer|founder of)\b/.test(combined) &&
+    !/\b(is an?|was an?)\b[^.]{0,60}\b(company|corporation|platform|startup|firm|enterprise|bank|provider)\b/.test(
+      combined
+    )
+  );
 }
 
 async function fetchWikipediaCompanySummary(company: string): Promise<{
@@ -290,7 +391,9 @@ async function fetchWikipediaCompanySummary(company: string): Promise<{
     const matched = candidates.find((c) => {
       const title = (c.title || '').toLowerCase();
       const snippet = (c.snippet || '').toLowerCase();
-      const nameHit = title.includes(normalizedTarget) || normalizedTarget.includes(title.replace(/\s+corporation|\s+limited|\s+inc\.?/g, '').trim());
+      const nameHit =
+        title.includes(normalizedTarget) ||
+        normalizedTarget.includes(title.replace(/\s+corporation|\s+limited|\s+inc\.?/g, '').trim());
       const looksLikeCompany = /(company|corporation|limited|platform|software|technology|services|bank|startup)/.test(
         `${title} ${snippet}`
       );
@@ -337,13 +440,12 @@ async function fetchWikipediaCompanySummary(company: string): Promise<{
 
 /**
  * Researches a target company using curated industry intelligence, live Wikipedia API,
- * and CareerPilot's active job postings so interview questions match the real company.
+ * and CareerPilot's active job postings so interview questions and address match the real company.
  */
 export async function researchCompanyContext(company: string): Promise<CompanyIntelligence> {
   const cleanName = company.trim();
   const normalized = cleanName.toLowerCase();
 
-  // 1. Check curated company interview intelligence
   const curated = CURATED_COMPANIES.find((entry) =>
     entry.aliases.some(
       (alias) =>
@@ -353,7 +455,6 @@ export async function researchCompanyContext(company: string): Promise<CompanyIn
     )
   );
 
-  // 2. Check internal active/synced jobs matching this company for live role keywords
   const matchingJob = await prisma.job
     .findFirst({
       where: {
@@ -362,6 +463,7 @@ export async function researchCompanyContext(company: string): Promise<CompanyIn
       orderBy: { fetchedAt: 'desc' },
       select: {
         title: true,
+        location: true,
         requiredSkills: true,
         description: true,
       },
@@ -380,6 +482,7 @@ export async function researchCompanyContext(company: string): Promise<CompanyIn
 
     return {
       companyName: cleanName,
+      headquarters: matchingJob?.location || curated.headquarters,
       industry: curated.industry,
       summary: curated.summary,
       productsOrFocus: mergedProducts.slice(0, 6),
@@ -389,11 +492,14 @@ export async function researchCompanyContext(company: string): Promise<CompanyIn
     };
   }
 
-  // 3. Live Wikipedia REST lookup for any global/Indian company not in curated map
   const wiki = await fetchWikipediaCompanySummary(cleanName);
   if (wiki) {
     const shortExtract = wiki.extract.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ').trim();
     const industry = inferIndustryFromText(`${wiki.description} ${shortExtract}`);
+    const headquarters =
+      extractHeadquartersFromText(wiki.extract) ||
+      matchingJob?.location ||
+      'Global / Multi-Location';
     const productsOrFocus = [
       ...(matchingJob?.requiredSkills?.slice(0, 4) || []),
       wiki.description || industry,
@@ -401,6 +507,7 @@ export async function researchCompanyContext(company: string): Promise<CompanyIn
 
     return {
       companyName: wiki.title || cleanName,
+      headquarters,
       industry,
       summary: shortExtract,
       productsOrFocus: productsOrFocus.slice(0, 5),
@@ -414,12 +521,12 @@ export async function researchCompanyContext(company: string): Promise<CompanyIn
     };
   }
 
-  // 4. Fallback using live Job description/skills if present in CareerPilot DB
   if (matchingJob) {
     const snippet = matchingJob.description.slice(0, 220).trim();
     const industry = inferIndustryFromText(`${matchingJob.title} ${snippet}`);
     return {
       companyName: cleanName,
+      headquarters: matchingJob.location || 'Remote / Global',
       industry,
       summary: `${cleanName} hiring context derived from active ${matchingJob.title} listing: ${snippet}${matchingJob.description.length > 220 ? '...' : ''}`,
       productsOrFocus: matchingJob.requiredSkills.slice(0, 5),
@@ -433,10 +540,10 @@ export async function researchCompanyContext(company: string): Promise<CompanyIn
     };
   }
 
-  // 5. Generic structured company brief for private/new startups
   const genericSummary = `${cleanName} operates as an independent/growing organization where teams value strong fundamentals, rapid execution, and clear ownership.`;
   return {
     companyName: cleanName,
+    headquarters: 'Headquarters / Remote Office',
     industry: 'Growth / Modern Tech & Operations',
     summary: genericSummary,
     productsOrFocus: ['Core Product & Service Execution', 'Reliability & User Experience'],

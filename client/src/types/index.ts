@@ -203,6 +203,7 @@ export interface PrepQuestionItem {
 
 export interface CompanyInterviewInsight {
   companyName: string;
+  headquarters?: string;
   industry: string;
   summary: string;
   interviewFocus: string[];
