@@ -47,7 +47,9 @@ export function AdminPage() {
   const [replyingEmailId, setReplyingEmailId] = useState<string | null>(null);
   const [replySubject, setReplySubject] = useState('');
   const [replyBody, setReplyBody] = useState('');
-  const [syncProvider, setSyncProvider] = useState<'all' | 'remotive' | 'remoteok' | 'jobicy' | 'adzuna'>('all');
+  const [syncProvider, setSyncProvider] = useState<
+    'all' | 'remotive' | 'remoteok' | 'jobicy' | 'himalayas' | 'workingnomads' | 'arbeitnow' | 'adzuna'
+  >('all');
   const [syncQuery, setSyncQuery] = useState('');
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -455,16 +457,27 @@ export function AdminPage() {
                     value={syncProvider}
                     onChange={(e) =>
                       setSyncProvider(
-                        e.target.value as 'all' | 'remotive' | 'remoteok' | 'jobicy' | 'adzuna'
+                        e.target.value as
+                          | 'all'
+                          | 'remotive'
+                          | 'remoteok'
+                          | 'jobicy'
+                          | 'himalayas'
+                          | 'workingnomads'
+                          | 'arbeitnow'
+                          | 'adzuna'
                       )
                     }
                     className="flex h-10 rounded-xl border border-white/[0.12] bg-[#181D2A] px-3 text-sm text-white"
                   >
-                    <option value="all">All Live Feeds (Remotive + RemoteOK + Jobicy)</option>
+                    <option value="all">All Free Live Feeds (6 Portals — No Key)</option>
                     <option value="remotive">Remotive (Global Remote)</option>
-                    <option value="remoteok">RemoteOK (Global Remote)</option>
+                    <option value="remoteok">RemoteOK (Global Tech)</option>
                     <option value="jobicy">Jobicy (Global Remote)</option>
-                    <option value="adzuna">Adzuna (India / Country API)</option>
+                    <option value="himalayas">Himalayas (Tech &amp; Marketing)</option>
+                    <option value="workingnomads">WorkingNomads (Remote)</option>
+                    <option value="arbeitnow">Arbeitnow (Hybrid / Remote / EU)</option>
+                    <option value="adzuna">Adzuna (Optional API Key)</option>
                   </select>
                 </div>
                 <div>

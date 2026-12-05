@@ -47,7 +47,9 @@ const envSchema = z.object({
   GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
   TAVILY_API_KEY: z.string().optional().default(''),
   SERPER_API_KEY: z.string().optional().default(''),
-  JOB_API_PROVIDER: z.enum(['all', 'remotive', 'remoteok', 'jobicy', 'adzuna']).default('all'),
+  JOB_API_PROVIDER: z
+    .enum(['all', 'remotive', 'remoteok', 'jobicy', 'himalayas', 'workingnomads', 'arbeitnow', 'adzuna'])
+    .default('all'),
   JOB_API_APP_ID: z.string().optional().default(''),
   JOB_API_KEY: z.string().optional().default(''),
   JOB_API_COUNTRY: z.string().default('in'),

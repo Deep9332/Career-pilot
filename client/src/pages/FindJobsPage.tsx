@@ -71,6 +71,7 @@ export function FindJobsPage() {
         candidateSkills[0] ||
         undefined;
       const res = await api.post<SyncJobsResponse>('/api/jobs/sync', {
+        provider: 'all',
         query: topQuery,
       });
       return res.data;

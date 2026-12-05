@@ -122,7 +122,7 @@ const server = app.listen(env.PORT, () => {
         console.log(`[Jobs Cleanup] Removed ${deleted.count} non-live curated demo jobs.`);
       }
       const liveCount = await prisma.job.count({ where: { isActive: true } });
-      if (liveCount < 40) {
+      if (liveCount < 180) {
         const synced = await syncJobsFromSource({ provider: 'all' });
         console.log(
           `[Live Jobs Sync] Fetched ${synced.fetchedCount} real jobs (${synced.newCount} new).`

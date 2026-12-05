@@ -144,64 +144,75 @@ export async function syncJobsFromSource(params: {
 
   try {
     const normalizedJobs = await adapter.fetchJobs(params.query);
-    let newCount = 0;
-
+    const dedupedMap = new Map<string, (typeof normalizedJobs)[number]>();
     for (const item of normalizedJobs) {
-      const existing = await prisma.job.findUnique({
-        where: {
-          source_externalId: {
-            source: item.source,
-            externalId: item.externalId,
-          },
-        },
-        select: { id: true },
-      });
+      dedupedMap.set(`${item.source}::${item.externalId}`, item);
+    }
+    const dedupedJobs = [...dedupedMap.values()];
 
-      if (!existing) {
-        newCount++;
-      }
+    const existingRows =
+      dedupedJobs.length > 0
+        ? await prisma.job.findMany({
+            where: {
+              OR: dedupedJobs.map((item) => ({ source: item.source, externalId: item.externalId })),
+            },
+            select: { source: true, externalId: true },
+          })
+        : [];
+    const existingSet = new Set(existingRows.map((r) => `${r.source}::${r.externalId}`));
+    const newCount = dedupedJobs.filter(
+      (item) => !existingSet.has(`${item.source}::${item.externalId}`)
+    ).length;
 
-      await prisma.job.upsert({
-        where: {
-          source_externalId: {
-            source: item.source,
-            externalId: item.externalId,
-          },
-        },
-        update: {
-          title: item.title,
-          company: item.company,
-          location: item.location,
-          workMode: item.workMode,
-          description: item.description,
-          requiredSkills: item.requiredSkills,
-          salaryText: item.salaryText,
-          applyUrl: item.applyUrl,
-          postedAt: item.postedAt,
-          fetchedAt: new Date(),
-        },
-        create: {
-          externalId: item.externalId,
-          source: item.source,
-          title: item.title,
-          company: item.company,
-          location: item.location,
-          workMode: item.workMode,
-          description: item.description,
-          requiredSkills: item.requiredSkills,
-          salaryText: item.salaryText,
-          applyUrl: item.applyUrl,
-          postedAt: item.postedAt,
-          fetchedAt: new Date(),
-        },
-      });
+    const batchSize = 15;
+    const fetchedAt = new Date();
+    for (let i = 0; i < dedupedJobs.length; i += batchSize) {
+      const batch = dedupedJobs.slice(i, i + batchSize);
+      await Promise.all(
+        batch.map((item) =>
+          prisma.job.upsert({
+            where: {
+              source_externalId: {
+                source: item.source,
+                externalId: item.externalId,
+              },
+            },
+            update: {
+              title: item.title,
+              company: item.company,
+              location: item.location,
+              workMode: item.workMode,
+              description: item.description,
+              requiredSkills: item.requiredSkills,
+              salaryText: item.salaryText,
+              applyUrl: item.applyUrl,
+              postedAt: item.postedAt,
+              fetchedAt,
+            },
+            create: {
+              externalId: item.externalId,
+              source: item.source,
+              title: item.title,
+              company: item.company,
+              location: item.location,
+              workMode: item.workMode,
+              description: item.description,
+              requiredSkills: item.requiredSkills,
+              salaryText: item.salaryText,
+              applyUrl: item.applyUrl,
+              postedAt: item.postedAt,
+              fetchedAt,
+            },
+          })
+        )
+      );
     }
 
     await prisma.jobSyncLog.create({
       data: {
         provider: adapter.providerName,
         status: JobSyncStatus.SUCCESS,
-        fetchedCount: normalizedJobs.length,
+        fetchedCount: dedupedJobs.length,
         newCount,
         triggeredById: params.triggeredById,
       },
@@ -209,7 +220,7 @@ export async function syncJobsFromSource(params: {
 
     return {
       provider: adapter.providerName,
-      fetchedCount: normalizedJobs.length,
+      fetchedCount: dedupedJobs.length,
       newCount,
     };
   } catch (err) {

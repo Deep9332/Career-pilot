@@ -31,9 +31,12 @@ export function stripHtml(input: string): string {
     .trim();
 }
 
-/** Parses external date strings safely, returning null when missing or invalid. */
-export function parseSafeDate(value?: string | null): Date | null {
-  if (!value) return null;
-  const parsed = new Date(value);
+/** Parses external date strings or UNIX timestamps safely, returning null when missing or invalid. */
+export function parseSafeDate(value?: string | number | null): Date | null {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed =
+    typeof value === 'number'
+      ? new Date(value > 1e12 ? value : value * 1000)
+      : new Date(value);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }

@@ -72,7 +72,9 @@ adminRouter.post(
   '/jobs/sync',
   validateRequest({
     body: z.object({
-      provider: z.enum(['all', 'remotive', 'remoteok', 'jobicy', 'adzuna']).optional(),
+      provider: z
+        .enum(['all', 'remotive', 'remoteok', 'jobicy', 'himalayas', 'workingnomads', 'arbeitnow', 'adzuna'])
+        .optional(),
       query: z.string().trim().max(100).optional(),
     }),
   }),
