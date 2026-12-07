@@ -7,26 +7,33 @@ import {
   BookmarkCheck,
   Building2,
   CalendarCheck,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Lightbulb,
   Loader2,
   MapPin,
   RefreshCw,
+  Send,
   Sparkles,
   XCircle,
 } from 'lucide-react';
+import { EasyApplyModal } from '@/components/EasyApplyModal';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { api, getErrorMessage } from '@/lib/api';
-import type { JobDetailItem, JobMatchDetail } from '@/types';
+import type { JobDetailItem, JobMatchDetail, JobReadinessData } from '@/types';
 
 export function JobDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState<string | null>(null);
+  const [applySuccess, setApplySuccess] = useState<string | null>(null);
+  const [showEasyApply, setShowEasyApply] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const { data: job, isLoading, error } = useQuery({
     queryKey: ['job', id],
@@ -36,6 +43,20 @@ export function JobDetailsPage() {
       return res.data.job;
     },
   });
+
+  const { data: readiness, isLoading: loadingReadiness, refetch: fetchReadiness } = useQuery({
+    queryKey: ['job-readiness', id],
+    enabled: false,
+    queryFn: async () =>
+      (await api.post<{ readiness: JobReadinessData }>('/api/ai/job-readiness', { jobId: id }))
+        .data.readiness,
+  });
+
+  function copyItem(key: string, text: string) {
+    void navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1500);
+  }
 
   const saveMutation = useMutation({
     mutationFn: async (currentlySaved: boolean) => {
@@ -154,16 +175,38 @@ export function JobDetailsPage() {
             </Button>
           </Link>
 
-          <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">
-            <Button size="sm">
-              Apply Now
-              <ExternalLink className="h-4 w-4" />
-            </Button>
-          </a>
+          <Button
+            size="sm"
+            variant={job.hasApplied ? 'secondary' : 'primary'}
+            disabled={Boolean(job.hasApplied)}
+            onClick={() => setShowEasyApply(true)}
+          >
+            {job.hasApplied ? (
+              <>
+                <Check className="h-4 w-4 text-emerald-400" />
+                Applied ({job.applicationStatus || 'APPLIED'})
+              </>
+            ) : (
+              <>
+                <Send className="h-4 w-4" />
+                Easy Apply Directly
+              </>
+            )}
+          </Button>
+
+          {job.source !== 'company-direct' && (
+            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">
+              <Button variant="outline" size="sm">
+                External Site
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Button>
+            </a>
+          )}
         </div>
       </div>
 
       {actionError && <Alert variant="error">{actionError}</Alert>}
+      {applySuccess && <Alert variant="success">{applySuccess}</Alert>}
 
       <Card>
         <CardHeader>
@@ -364,6 +407,128 @@ export function JobDetailsPage() {
       </Card>
 
       <Card>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
+          <div>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Sparkles className="h-4 w-4 text-emerald-400" />
+              Pre-Apply ATS Readiness &amp; Referral / HR Pack
+            </CardTitle>
+            <CardDescription>
+              Get tailored missing-keyword resume bullets plus ready-to-send LinkedIn Referral DM &amp; HR Cold Email.
+            </CardDescription>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={loadingReadiness}
+            onClick={() => void fetchReadiness()}
+          >
+            {loadingReadiness ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Checking...
+              </>
+            ) : (
+              'Generate Readiness & Referral Pack'
+            )}
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {!readiness ? (
+            <p className="text-sm text-slate-400">
+              Click &quot;Generate Readiness &amp; Referral Pack&quot; before applying to boost your shortlist rate.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#181D2A] p-3.5">
+                <p className="text-sm text-slate-200">{readiness.verdict}</p>
+                <Badge
+                  variant={
+                    readiness.readinessLevel === 'STRONG_FIT'
+                      ? 'emerald'
+                      : readiness.readinessLevel === 'FIX_GAPS_FIRST'
+                        ? 'amber'
+                        : 'neutral'
+                  }
+                >
+                  {readiness.readinessLevel.replace(/_/g, ' ')} ({readiness.readinessScore}%)
+                </Badge>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                  Copy-Paste Resume Bullets for This Job
+                </p>
+                {readiness.resumeBullets.map((b, i) => (
+                  <div
+                    key={i}
+                    className="flex items-start justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#181D2A] p-3 text-xs text-slate-200"
+                  >
+                    <span>{b}</span>
+                    <Button size="sm" variant="ghost" onClick={() => copyItem(`b-${i}`, b)}>
+                      {copiedKey === `b-${i}` ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="rounded-xl border border-white/[0.08] bg-[#181D2A] p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-blue-400">LinkedIn Referral DM</span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => copyItem('ref', readiness.referralDm)}
+                    >
+                      {copiedKey === 'ref' ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-slate-300 leading-relaxed">{readiness.referralDm}</p>
+                </div>
+
+                <div className="rounded-xl border border-white/[0.08] bg-[#181D2A] p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-blue-400">Cold Email to HR</span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() =>
+                        copyItem(
+                          'hr',
+                          `Subject: ${readiness.hrColdEmail.subject}\n\n${readiness.hrColdEmail.body}`
+                        )
+                      }
+                    >
+                      {copiedKey === 'hr' ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </Button>
+                  </div>
+                  <p className="text-[11px] font-medium text-slate-200">
+                    Subject: {readiness.hrColdEmail.subject}
+                  </p>
+                  <p className="whitespace-pre-line text-xs text-slate-300 leading-relaxed">
+                    {readiness.hrColdEmail.body}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardHeader>
           <CardTitle className="text-base">Job Description</CardTitle>
         </CardHeader>
@@ -373,6 +538,20 @@ export function JobDetailsPage() {
           </p>
         </CardContent>
       </Card>
+
+      {showEasyApply && (
+        <EasyApplyModal
+          job={job}
+          onClose={() => setShowEasyApply(false)}
+          onSuccess={(deliveredToRecruiter) =>
+            setApplySuccess(
+              deliveredToRecruiter
+                ? `Application & resume delivered directly to ${job.company}'s Recruiter ATS!`
+                : `Application submitted & tracked in My Applications.`
+            )
+          }
+        />
+      )}
     </div>
   );
 }

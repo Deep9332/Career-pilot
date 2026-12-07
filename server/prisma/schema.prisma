@@ -9,6 +9,7 @@ datasource db {
 
 enum Role {
   USER
+  RECRUITER
   ADMIN
 }
 
@@ -75,9 +76,11 @@ model User {
   jobMatches     JobMatch[]
   applications   Application[]
   interviews     Interview[]
-  notifications  Notification[]
-  inboundEmails  InboundEmail[]
-  triggeredSyncs JobSyncLog[]   @relation("TriggeredSyncs")
+  notifications    Notification[]
+  inboundEmails    InboundEmail[]
+  triggeredSyncs   JobSyncLog[]      @relation("TriggeredSyncs")
+  recruiterProfile RecruiterProfile?
+  postedJobs       Job[]             @relation("PostedJobs")
 
   @@map("user")
 }
@@ -129,6 +132,23 @@ model Verification {
   @@map("verification")
 }
 
+model RecruiterProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName     String
+  companyLocation String?
+  companyWebsite  String?
+  industry        String?
+  companySize     String?
+  description     String?  @db.Text
+  isVerified      Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("recruiter_profile")
+}
+
 model Profile {
   id                 String   @id @default(cuid())
   userId             String   @unique
@@ -167,6 +187,7 @@ model Resume {
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
   jobMatches      JobMatch[]
+  applications    Application[]
 
   @@index([userId, isActive])
   @@map("resume")
@@ -186,6 +207,8 @@ model Job {
   applyUrl       String
   isActive       Boolean       @default(true)
   createdByAdmin Boolean       @default(false)
+  postedById     String?
+  postedBy       User?         @relation("PostedJobs", fields: [postedById], references: [id], onDelete: SetNull)
   postedAt       DateTime?
   fetchedAt      DateTime      @default(now())
   createdAt      DateTime      @default(now())
@@ -196,6 +219,7 @@ model Job {
 
   @@unique([source, externalId])
   @@index([isActive, fetchedAt])
+  @@index([postedById])
   @@map("job")
 }
 
@@ -240,9 +264,12 @@ model Application {
   user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   jobId              String?
   job                Job?              @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  resumeId           String?
+  resume             Resume?           @relation(fields: [resumeId], references: [id], onDelete: SetNull)
   company            String
   roleTitle          String
   status             ApplicationStatus @default(APPLIED)
+  appliedVia         String            @default("TRACKER")
   appliedDate        DateTime          @default(now())
   followUpDate       DateTime?
   followUpRemindedAt DateTime?

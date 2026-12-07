@@ -1,4 +1,4 @@
-export type UserRole = 'USER' | 'ADMIN';
+export type UserRole = 'USER' | 'RECRUITER' | 'ADMIN';
 
 export interface AuthUser {
   id: string;
@@ -104,6 +104,9 @@ export interface JobItem {
   postedAt: string | null;
   fetchedAt: string;
   isSaved: boolean;
+  hasApplied?: boolean;
+  applicationStatus?: ApplicationStatus | null;
+  postedById?: string | null;
   matchScore: number | null;
   matchSource?: 'ai' | 'skills' | null;
   matchedSkills?: string[];
@@ -404,4 +407,107 @@ export interface AdminEmailsResponse {
     total: number;
   };
   rule: EmailAutoReplyRule;
+}
+
+export interface JobReadinessData {
+  readinessLevel: 'STRONG_FIT' | 'FIX_GAPS_FIRST' | 'STRETCH_ROLE';
+  readinessScore: number;
+  verdict: string;
+  resumeBullets: string[];
+  referralDm: string;
+  hrColdEmail: {
+    subject: string;
+    body: string;
+  };
+  followUpMessage: string;
+}
+
+export interface SalaryBreakdownData {
+  annualCtcInr: number;
+  fixedAnnualInr: number;
+  variableAnnualInr: number;
+  monthlyGrossInr: number;
+  monthlyBasicInr: number;
+  monthlyHraInr: number;
+  monthlySpecialAllowanceInr: number;
+  monthlyEmployeePfInr: number;
+  monthlyEmployerPfInr: number;
+  monthlyProfessionalTaxInr: number;
+  estimatedMonthlyTaxInr: number;
+  estimatedMonthlyInHandInr: number;
+  takeHomePercent: number;
+  redFlags: Array<{ severity: 'HIGH' | 'MEDIUM' | 'LOW'; title: string; detail: string }>;
+  negotiationScript: {
+    subject: string;
+    emailBody: string;
+    callPoints: string[];
+  };
+}
+
+export interface RecruiterProfileData {
+  companyName: string;
+  companyLocation: string | null;
+  companyWebsite: string | null;
+  industry: string | null;
+  companySize: string | null;
+  description: string | null;
+  isVerified: boolean;
+}
+
+export interface RecruiterJobItem {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  workMode: string | null;
+  salaryText: string | null;
+  requiredSkills: string[];
+  description: string;
+  isActive: boolean;
+  createdAt: string;
+  _count: { applications: number };
+}
+
+export interface RecruiterApplicantItem {
+  id: string;
+  jobId: string | null;
+  company: string;
+  roleTitle: string;
+  status: ApplicationStatus;
+  appliedVia: string;
+  appliedDate: string;
+  coverLetterDraft: string | null;
+  notes: string | null;
+  matchScore: number | null;
+  matchedSkills: string[];
+  candidate: {
+    id: string;
+    name: string;
+    email: string;
+    headline: string | null;
+    location: string | null;
+    experienceYears: number;
+    skills: string[];
+    education: EducationEntry[] | null;
+  };
+  resume: {
+    id: string;
+    fileName: string;
+    extractedSkills: string[];
+    extractedText: string;
+  } | null;
+}
+
+export interface RecruiterDashboardResponse {
+  recruiterProfile: RecruiterProfileData;
+  overview: {
+    totalJobs: number;
+    activeJobs: number;
+    totalApplications: number;
+    shortlistedCount: number;
+    interviewCount: number;
+    selectedCount: number;
+  };
+  jobs: RecruiterJobItem[];
+  applications: RecruiterApplicantItem[];
 }

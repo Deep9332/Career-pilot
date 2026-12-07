@@ -22,6 +22,7 @@ import { interviewsRouter } from './routes/interviews.js';
 import { jobsRouter } from './routes/jobs.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { profileRouter } from './routes/profile.js';
+import { recruiterRouter } from './routes/recruiter.js';
 import { resumeRouter } from './routes/resume.js';
 import { syncGmailInbox } from './services/email-inbox.service.js';
 import { syncJobsFromSource } from './services/job.service.js';
@@ -90,6 +91,7 @@ app.use('/api/interviews', interviewsRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/dashboard', dashboardRouter);
 app.use('/api/emails', emailsRouter);
+app.use('/api/recruiter', recruiterRouter);
 app.use('/api/admin', adminRouter);
 
 if (env.NODE_ENV === 'production') {

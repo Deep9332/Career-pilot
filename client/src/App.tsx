@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AdminRoute } from '@/components/AdminRoute';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { RecruiterRoute } from '@/components/RecruiterRoute';
 import { AuthProvider } from '@/context/AuthContext';
 import { AppShell } from '@/layouts/AppShell';
 import { AdminPage } from '@/pages/AdminPage';
@@ -14,7 +15,9 @@ import { JobDetailsPage } from '@/pages/JobDetailsPage';
 import { NotificationsPage } from '@/pages/NotificationsPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import { QuickProfileSetupPage } from '@/pages/QuickProfileSetupPage';
+import { RecruiterPage } from '@/pages/RecruiterPage';
 import { ResumeAnalyzerPage } from '@/pages/ResumeAnalyzerPage';
+import { SalaryNegotiatorPage } from '@/pages/SalaryNegotiatorPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
@@ -52,8 +55,15 @@ export function App() {
                 <Route path="/jobs/:id" element={<JobDetailsPage />} />
                 <Route path="/applications" element={<ApplicationsPage />} />
                 <Route path="/interview-prep" element={<InterviewPrepPage />} />
+                <Route path="/salary-negotiator" element={<SalaryNegotiatorPage />} />
                 <Route path="/inbox" element={<InboxPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
+              </Route>
+            </Route>
+
+            <Route element={<RecruiterRoute />}>
+              <Route element={<AppShell />}>
+                <Route path="/recruiter" element={<RecruiterPage />} />
               </Route>
             </Route>
 

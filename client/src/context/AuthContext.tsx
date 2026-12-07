@@ -9,6 +9,7 @@ interface AuthContextValue {
   isLoading: boolean;
   isAuthenticated: boolean;
   isAdmin: boolean;
+  isRecruiter: boolean;
   refreshUser: () => Promise<AuthUser | null>;
   signOut: () => Promise<void>;
 }
@@ -53,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         isAuthenticated: Boolean(user),
         isAdmin: user?.role === 'ADMIN',
+        isRecruiter: user?.role === 'RECRUITER' || user?.role === 'ADMIN',
         refreshUser,
         signOut,
       }}

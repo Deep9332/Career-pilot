@@ -58,3 +58,16 @@ export function requireAdmin(req: Request, _res: Response, next: NextFunction) {
 
   return next();
 }
+
+/** Restricts route access to Company Recruiters (or Platform Admins). */
+export function requireRecruiter(req: Request, _res: Response, next: NextFunction) {
+  if (!req.user) {
+    return next(new AppError(401, 'UNAUTHORIZED', 'Authentication required'));
+  }
+
+  if (req.user.role !== 'RECRUITER' && req.user.role !== 'ADMIN') {
+    return next(new AppError(403, 'FORBIDDEN', 'Recruiter account required'));
+  }
+
+  return next();
+}

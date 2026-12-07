@@ -76,7 +76,9 @@ export function LoginPage() {
           ? from
           : me.role === 'ADMIN'
             ? '/admin'
-            : '/setup-profile';
+            : me.role === 'RECRUITER'
+              ? '/recruiter'
+              : '/setup-profile';
       navigate(target, { replace: true });
     } catch {
       setServerError('Network error while signing in. Please verify the backend server is running.');

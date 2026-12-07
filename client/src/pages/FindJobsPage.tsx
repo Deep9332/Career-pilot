@@ -13,8 +13,10 @@ import {
   MapPin,
   RefreshCw,
   Search,
+  Send,
   Sparkles,
 } from 'lucide-react';
+import { EasyApplyModal } from '@/components/EasyApplyModal';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,11 +25,12 @@ import { Input } from '@/components/ui/input';
 import { api, getErrorMessage } from '@/lib/api';
 import type { JobsListResponse, SyncJobsResponse } from '@/types';
 
-const WORK_MODES = ['All', 'Remote', 'Hybrid', 'Onsite'] as const;
+const WORK_MODES = ['All', 'Remote', 'Hybrid', 'On-site'] as const;
+const INDIA_LOCATIONS = ['All', 'India', 'Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Pune', 'Ahmedabad'] as const;
 
 export function FindJobsPage() {
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<'recommended' | 'all' | 'saved'>('all');
+  const [tab, setTab] = useState<'recommended' | 'all' | 'direct' | 'saved'>('all');
   const [sortMode, setSortMode] = useState<'best_match' | 'newest'>('best_match');
   const [workMode, setWorkMode] = useState<string>('All');
   const [searchInput, setSearchInput] = useState('');
@@ -36,6 +39,7 @@ export function FindJobsPage() {
   const [appliedLocation, setAppliedLocation] = useState('');
   const [page, setPage] = useState(1);
   const [trackedJobIds, setTrackedJobIds] = useState<Record<string, boolean>>({});
+  const [applyingJob, setApplyingJob] = useState<JobsListResponse['jobs'][number] | null>(null);
   const [syncNotice, setSyncNotice] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -50,6 +54,7 @@ export function FindJobsPage() {
           location: appliedLocation || undefined,
           workMode: workMode !== 'All' ? workMode : undefined,
           savedOnly: tab === 'saved' ? 'true' : 'false',
+          directOnly: tab === 'direct' ? 'true' : 'false',
           recommendedOnly: tab === 'recommended' ? 'true' : 'false',
           sort: tab === 'recommended' ? 'best_match' : sortMode,
           page,
@@ -263,6 +268,18 @@ export function FindJobsPage() {
               </Button>
               <Button
                 type="button"
+                variant={tab === 'direct' ? 'primary' : 'outline'}
+                size="sm"
+                onClick={() => {
+                  setTab('direct');
+                  setPage(1);
+                }}
+              >
+                <Building2 className="h-4 w-4 text-emerald-400" />
+                Employer Direct
+              </Button>
+              <Button
+                type="button"
                 variant={tab === 'saved' ? 'primary' : 'outline'}
                 size="sm"
                 onClick={() => {
@@ -338,6 +355,34 @@ export function FindJobsPage() {
               </Button>
             </div>
           </form>
+
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            <span className="text-[11px] font-medium text-slate-500 mr-1">Quick Cities:</span>
+            {INDIA_LOCATIONS.map((city) => {
+              const active =
+                (city === 'All' && !appliedLocation) ||
+                appliedLocation.toLowerCase() === city.toLowerCase();
+              return (
+                <button
+                  key={city}
+                  type="button"
+                  onClick={() => {
+                    const next = city === 'All' ? '' : city;
+                    setLocationInput(next);
+                    setAppliedLocation(next);
+                    setPage(1);
+                  }}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-blue-500/20 text-blue-300 border border-blue-500/35'
+                      : 'bg-white/[0.03] text-slate-400 border border-white/[0.06] hover:text-white'
+                  }`}
+                >
+                  {city}
+                </button>
+              );
+            })}
+          </div>
         </CardContent>
       </Card>
 
@@ -390,10 +435,19 @@ export function FindJobsPage() {
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <CardTitle className="text-base text-white">{job.title}</CardTitle>
+                          {job.source === 'company-direct' && (
+                            <Badge variant="emerald">Verified Employer</Badge>
+                          )}
                           {job.isNew && <Badge variant="violet">New</Badge>}
                           {job.matchScore !== null && (
                             <Badge variant="emerald">
                               {job.matchScore}% {job.matchSource === 'ai' ? 'AI Match' : 'Skill Match'}
+                            </Badge>
+                          )}
+                          {job.hasApplied && (
+                            <Badge variant="blue">
+                              <Check className="h-3 w-3 mr-1" />
+                              Applied
                             </Badge>
                           )}
                         </div>
@@ -464,15 +518,36 @@ export function FindJobsPage() {
                           )}
                         </Button>
 
+                        <Button
+                          size="sm"
+                          variant={job.hasApplied ? 'secondary' : 'primary'}
+                          disabled={Boolean(job.hasApplied)}
+                          onClick={() => setApplyingJob(job)}
+                        >
+                          {job.hasApplied ? (
+                            <>
+                              <Check className="h-3.5 w-3.5 text-emerald-400" />
+                              Applied
+                            </>
+                          ) : (
+                            <>
+                              <Send className="h-3.5 w-3.5" />
+                              Easy Apply
+                            </>
+                          )}
+                        </Button>
+
                         <Link to={`/jobs/${job.id}`}>
-                          <Button size="sm">Details</Button>
+                          <Button size="sm" variant="outline">Details</Button>
                         </Link>
 
-                        <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">
-                          <Button variant="ghost" size="sm" aria-label="Apply externally">
-                            <ExternalLink className="h-4 w-4" />
-                          </Button>
-                        </a>
+                        {job.source !== 'company-direct' && (
+                          <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">
+                            <Button variant="ghost" size="sm" aria-label="Open external posting" title="Open external site">
+                              <ExternalLink className="h-4 w-4" />
+                            </Button>
+                          </a>
+                        )}
                       </div>
                     </div>
                   </CardHeader>
@@ -532,6 +607,21 @@ export function FindJobsPage() {
             </div>
           )}
         </div>
+      )}
+
+      {applyingJob && (
+        <EasyApplyModal
+          job={applyingJob}
+          onClose={() => setApplyingJob(null)}
+          onSuccess={(deliveredToRecruiter) =>
+            setSyncNotice({
+              type: 'success',
+              text: deliveredToRecruiter
+                ? `Application & resume submitted directly to ${applyingJob.company}'s Recruiter ATS!`
+                : `Application submitted & saved in My Applications for ${applyingJob.title}.`,
+            })
+          }
+        />
       )}
     </div>
   );

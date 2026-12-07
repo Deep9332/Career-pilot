@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import {
+  easyApplyForJob,
   generateJobSkillRoadmap,
   getJobDetailsForUser,
   getOrComputeJobMatch,
@@ -18,6 +19,7 @@ export async function listJobsHandler(req: Request, res: Response, next: NextFun
       location: typeof q.location === 'string' ? q.location : undefined,
       workMode: typeof q.workMode === 'string' ? q.workMode : undefined,
       savedOnly: q.savedOnly === true || q.savedOnly === 'true',
+      directOnly: q.directOnly === true || q.directOnly === 'true',
       matchPreferences: q.matchPreferences === true || q.matchPreferences === 'true',
       recommendedOnly: q.recommendedOnly === true || q.recommendedOnly === 'true',
       sort: q.sort === 'best_match' ? 'best_match' : 'newest',
@@ -94,6 +96,16 @@ export async function generateJobRoadmapHandler(req: Request, res: Response, nex
   try {
     const result = await generateJobSkillRoadmap(req.user!.id, String(req.params.id));
     res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function easyApplyHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const body = req.body as { resumeId?: string; coverLetter?: string; notes?: string };
+    const result = await easyApplyForJob(req.user!.id, String(req.params.id), body);
+    res.status(201).json(result);
   } catch (err) {
     next(err);
   }

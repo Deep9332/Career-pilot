@@ -3,9 +3,11 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
   Briefcase,
+  Building2,
   Compass,
   FileText,
   Inbox,
+  IndianRupee,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -24,39 +26,50 @@ import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
 
 const userNavItems = [
-  { to: '/dashboard',       label: 'Dashboard',        icon: LayoutDashboard },
-  { to: '/profile',         label: 'My Profile',        icon: User },
-  { to: '/resume-analyzer', label: 'Resume Analyzer',   icon: FileText },
-  { to: '/jobs',            label: 'Find Jobs',          icon: Search },
-  { to: '/applications',    label: 'My Applications',   icon: Briefcase },
-  { to: '/interview-prep',  label: 'Interview Prep',    icon: MessageSquareCode },
-  { to: '/inbox',           label: 'Email Inbox',       icon: Inbox },
-  { to: '/notifications',   label: 'Notifications',     icon: Bell },
-  { to: '/settings',        label: 'Settings',          icon: Settings },
+  { to: '/dashboard',         label: 'Dashboard',        icon: LayoutDashboard },
+  { to: '/profile',           label: 'My Profile',       icon: User },
+  { to: '/resume-analyzer',   label: 'Resume Analyzer',  icon: FileText },
+  { to: '/jobs',              label: 'Find Jobs',        icon: Search },
+  { to: '/applications',      label: 'My Applications',  icon: Briefcase },
+  { to: '/interview-prep',    label: 'Interview Prep',   icon: MessageSquareCode },
+  { to: '/salary-negotiator', label: 'Salary & Offer Lab', icon: IndianRupee },
+  { to: '/inbox',             label: 'Email Inbox',      icon: Inbox },
+  { to: '/notifications',     label: 'Notifications',    icon: Bell },
+  { to: '/settings',          label: 'Settings',         icon: Settings },
+];
+
+const recruiterNavItems = [
+  { to: '/recruiter',         label: 'Recruiter Portal', icon: Building2 },
+  { to: '/jobs',              label: 'Browse Jobs',      icon: Search },
+  { to: '/notifications',     label: 'Notifications',    icon: Bell },
+  { to: '/settings',          label: 'Settings',         icon: Settings },
 ];
 
 const adminNavItems = [
-  { to: '/admin',           label: 'Admin Panel',       icon: ShieldCheck },
-  { to: '/admin?tab=emails',label: 'Email Desk',        icon: Mail },
-  { to: '/notifications',   label: 'Notifications',     icon: Bell },
-  { to: '/settings',        label: 'Settings',          icon: Settings },
+  { to: '/admin',             label: 'Admin Panel',      icon: ShieldCheck },
+  { to: '/recruiter',         label: 'Recruiter ATS',    icon: Building2 },
+  { to: '/admin?tab=emails',  label: 'Email Desk',       icon: Mail },
+  { to: '/notifications',     label: 'Notifications',    icon: Bell },
+  { to: '/settings',          label: 'Settings',         icon: Settings },
 ];
 
 const routeTitles: Record<string, string> = {
-  '/dashboard':       'Dashboard',
-  '/profile':         'My Profile',
-  '/resume-analyzer': 'Resume Analyzer',
-  '/jobs':            'Find Jobs',
-  '/applications':    'My Applications',
-  '/interview-prep':  'Interview Preparation',
-  '/inbox':           'Email Inbox',
-  '/notifications':   'Notifications',
-  '/settings':        'Settings',
-  '/admin':           'Platform Admin',
+  '/dashboard':         'Dashboard',
+  '/profile':           'My Profile',
+  '/resume-analyzer':   'Resume Analyzer',
+  '/jobs':              'Find Jobs',
+  '/applications':      'My Applications',
+  '/interview-prep':    'Interview Preparation',
+  '/salary-negotiator': 'Salary & Offer Lab',
+  '/inbox':             'Email Inbox',
+  '/notifications':     'Notifications',
+  '/settings':          'Settings',
+  '/recruiter':         'Recruiter Portal',
+  '/admin':             'Platform Admin',
 };
 
 export function AppShell() {
-  const { user, isAdmin, signOut } = useAuth();
+  const { user, isAdmin, isRecruiter, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -112,7 +125,7 @@ export function AppShell() {
             <div className="leading-tight">
               <span className="font-semibold text-white tracking-tight block text-sm">CareerPilot</span>
               <span className="text-[10px] text-slate-500">
-                {isAdmin ? 'Admin Console' : 'AI Workspace'}
+                {isAdmin ? 'Admin Console' : isRecruiter ? 'Employer ATS' : 'AI Workspace'}
               </span>
             </div>
           </div>
@@ -140,9 +153,9 @@ export function AppShell() {
         {/* Nav items */}
         <nav className="px-3 pb-3 space-y-0.5">
           <p className="px-3 pb-1.5 pt-3 text-[10px] font-semibold text-slate-500 uppercase tracking-widest">
-            {isAdmin ? 'Administration' : 'Workspace'}
+            {isAdmin ? 'Administration' : isRecruiter ? 'Employer Portal' : 'Workspace'}
           </p>
-          {(isAdmin ? adminNavItems : userNavItems).map((item) => {
+          {(isAdmin ? adminNavItems : isRecruiter ? recruiterNavItems : userNavItems).map((item) => {
             const Icon = item.icon;
             const activeMatch = item.to.includes('?tab=emails')
               ? location.pathname === '/admin' && location.search.includes('tab=emails')

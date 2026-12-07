@@ -1,4 +1,4 @@
-import { JobSyncStatus, Prisma } from '@prisma/client';
+import { ApplicationStatus, DeliveryStatus, JobSyncStatus, NotificationType, Prisma } from '@prisma/client';
 import {
   computeJobMatchWithAI,
   generateSkillRoadmapWithAI,
@@ -12,6 +12,7 @@ export interface ListJobsParams {
   location?: string;
   workMode?: string;
   savedOnly?: boolean;
+  directOnly?: boolean;
   matchPreferences?: boolean;
   recommendedOnly?: boolean;
   sort?: 'newest' | 'best_match';
@@ -283,6 +284,12 @@ export async function listJobsForUser(userId: string, params: ListJobsParams) {
     });
   }
 
+  if (params.directOnly) {
+    andConditions.push({
+      source: 'company-direct',
+    });
+  }
+
   if (andConditions.length > 0) {
     where.AND = andConditions;
   }
@@ -311,10 +318,15 @@ export async function listJobsForUser(userId: string, params: ListJobsParams) {
           where: { userId },
           select: { matchScore: true, matchingSkills: true },
         },
+        applications: {
+          where: { userId },
+          select: { id: true, status: true },
+          take: 1,
+        },
       },
     });
 
-    const scored = allMatchingWhere.map(({ savedBy, matches, ...job }) => {
+    const scored = allMatchingWhere.map(({ savedBy, matches, applications, ...job }) => {
       const aiMatch = matches[0] ?? null;
       const computed = hasCandidateCriteria
         ? scoreJobAgainstCandidate(job, context)
@@ -330,6 +342,8 @@ export async function listJobsForUser(userId: string, params: ListJobsParams) {
       return {
         ...job,
         isSaved: savedBy.length > 0,
+        hasApplied: applications.length > 0,
+        applicationStatus: applications[0]?.status ?? null,
         matchScore: effectiveScore,
         matchSource: aiMatch ? ('ai' as const) : computed.skillMatchScore > 0 ? ('skills' as const) : null,
         matchedSkills,
@@ -390,14 +404,21 @@ export async function listJobsForUser(userId: string, params: ListJobsParams) {
           where: { userId },
           select: { matchScore: true, matchingSkills: true },
         },
+        applications: {
+          where: { userId },
+          select: { id: true, status: true },
+          take: 1,
+        },
       },
     }),
   ]);
 
   return {
-    jobs: jobs.map(({ savedBy, matches, ...job }) => ({
+    jobs: jobs.map(({ savedBy, matches, applications, ...job }) => ({
       ...job,
       isSaved: savedBy.length > 0,
+      hasApplied: applications.length > 0,
+      applicationStatus: applications[0]?.status ?? null,
       matchScore: matches[0]?.matchScore ?? null,
       matchSource: matches[0] ? ('ai' as const) : null,
       matchedSkills: matches[0]?.matchingSkills ?? [],
@@ -430,6 +451,11 @@ export async function getJobDetailsForUser(userId: string, jobId: string) {
         where: { userId },
         take: 1,
       },
+      applications: {
+        where: { userId },
+        select: { id: true, status: true },
+        take: 1,
+      },
     },
   });
 
@@ -437,11 +463,13 @@ export async function getJobDetailsForUser(userId: string, jobId: string) {
     throw new AppError(404, 'JOB_NOT_FOUND', 'Job not found');
   }
 
-  const { savedBy, matches, ...rest } = job;
+  const { savedBy, matches, applications, ...rest } = job;
   return {
     job: {
       ...rest,
       isSaved: savedBy.length > 0,
+      hasApplied: applications.length > 0,
+      applicationStatus: applications[0]?.status ?? null,
       match: matches[0] ?? null,
     },
   };
@@ -498,6 +526,105 @@ export async function unsaveJobForUser(userId: string, jobId: string) {
   });
 
   return { saved: false, jobId };
+}
+
+/** Submits a 1-click in-app application with resume attachment & recruiter notification. */
+export async function easyApplyForJob(
+  userId: string,
+  jobId: string,
+  input: { resumeId?: string; coverLetter?: string; notes?: string }
+) {
+  const job = await prisma.job.findFirst({
+    where: { id: jobId, isActive: true },
+  });
+  if (!job) {
+    throw new AppError(404, 'JOB_NOT_FOUND', 'Job not found or no longer active');
+  }
+
+  const existing = await prisma.application.findFirst({
+    where: { userId, jobId },
+    select: { id: true, status: true },
+  });
+  if (existing) {
+    throw new AppError(409, 'ALREADY_APPLIED', 'You have already applied for this role.');
+  }
+
+  let selectedResumeId: string | null = null;
+  if (input.resumeId) {
+    const owned = await prisma.resume.findFirst({
+      where: { id: input.resumeId, userId },
+      select: { id: true },
+    });
+    if (!owned) {
+      throw new AppError(404, 'RESUME_NOT_FOUND', 'Selected resume not found');
+    }
+    selectedResumeId = owned.id;
+  } else {
+    const activeResume = await prisma.resume.findFirst({
+      where: { userId, isActive: true },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true },
+    });
+    selectedResumeId = activeResume?.id ?? null;
+  }
+
+  const candidate = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { name: true, email: true },
+  });
+
+  const application = await prisma.application.create({
+    data: {
+      userId,
+      jobId: job.id,
+      resumeId: selectedResumeId,
+      company: job.company,
+      roleTitle: job.title,
+      status: ApplicationStatus.APPLIED,
+      appliedVia: 'EASY_APPLY',
+      appliedDate: new Date(),
+      salary: job.salaryText,
+      applyUrl: job.applyUrl,
+      coverLetterDraft: input.coverLetter?.trim() || null,
+      notes:
+        input.notes?.trim() ||
+        (job.postedById
+          ? 'Submitted directly to verified employer via CareerPilot Easy Apply.'
+          : 'Submitted via CareerPilot In-App Easy Apply.'),
+    },
+  });
+
+  await prisma.notification.create({
+    data: {
+      userId,
+      type: NotificationType.STATUS_UPDATE,
+      subject: `Application Submitted: ${job.title} at ${job.company}`,
+      bodyPreview: job.postedById
+        ? `Your profile and resume were delivered directly to ${job.company}'s Recruiter ATS.`
+        : `Your application for ${job.title} at ${job.company} is tracked in My Applications.`,
+      jobId: job.id,
+      applicationId: application.id,
+      deliveryStatus: DeliveryStatus.SENT,
+      sentAt: new Date(),
+    },
+  });
+
+  if (job.postedById && job.postedById !== userId) {
+    await prisma.notification.create({
+      data: {
+        userId: job.postedById,
+        type: NotificationType.STATUS_UPDATE,
+        subject: `New Applicant: ${candidate?.name || 'Candidate'} applied for ${job.title}`,
+        bodyPreview: `${candidate?.name || 'A candidate'} (${candidate?.email || ''}) applied via Easy Apply. Review their resume in Recruiter Portal.`,
+        jobId: job.id,
+        applicationId: application.id,
+        deliveryStatus: DeliveryStatus.SENT,
+        sentAt: new Date(),
+      },
+    });
+  }
+
+  return { application, deliveredToRecruiter: Boolean(job.postedById) };
 }
 
 /** Returns cached JobMatch or computes a fresh compatibility breakdown via OpenAI. */

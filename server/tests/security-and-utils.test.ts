@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { calculateSalaryAndOfferFlags } from '../src/ai/career-tools.js';
 import { stripHtml } from '../src/jobs/adapters/types.js';
 import { AppError } from '../src/middleware/error.js';
 import { createApplicationSchema } from '../src/services/application.service.js';
@@ -38,5 +39,24 @@ describe('Security & Validation Utilities', () => {
     expect(updateProfileSchema.safeParse({ minMatchScore: 75 }).success).toBe(true);
     expect(updateProfileSchema.safeParse({ minMatchScore: 150 }).success).toBe(false);
     expect(updateProfileSchema.safeParse({ minMatchScore: -5 }).success).toBe(false);
+  });
+
+  it('calculates realistic monthly in-hand salary and detects offer red flags', () => {
+    const res = calculateSalaryAndOfferFlags({
+      annualCtcLpa: 12,
+      variablePercent: 25,
+      pfMode: 'capped_1800',
+      noticePeriodDays: 90,
+      company: 'Acme Tech',
+      roleTitle: 'Full Stack Developer',
+      offerText: 'Includes a 24-month service bond with training cost recovery.',
+    });
+
+    expect(res.estimatedMonthlyInHandInr).toBeGreaterThan(60_000);
+    expect(res.estimatedMonthlyInHandInr).toBeLessThan(80_000);
+    expect(res.redFlags.some((f) => f.title.includes('Variable'))).toBe(true);
+    expect(res.redFlags.some((f) => f.title.includes('Notice Period'))).toBe(true);
+    expect(res.redFlags.some((f) => f.title.includes('Bond'))).toBe(true);
+    expect(res.negotiationScript.emailBody).toContain('Acme Tech');
   });
 });

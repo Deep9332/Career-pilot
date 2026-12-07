@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
+  easyApplyHandler,
   generateJobRoadmapHandler,
   getJobDetailsHandler,
   getJobMatchHandler,
@@ -25,6 +26,7 @@ jobsRouter.get(
       location: z.string().optional(),
       workMode: z.string().optional(),
       savedOnly: z.enum(['true', 'false']).optional(),
+      directOnly: z.enum(['true', 'false']).optional(),
       matchPreferences: z.enum(['true', 'false']).optional(),
       recommendedOnly: z.enum(['true', 'false']).optional(),
       sort: z.enum(['newest', 'best_match']).optional(),
@@ -81,4 +83,17 @@ jobsRouter.post(
   '/:id/roadmap',
   validateRequest({ params: z.object({ id: z.string().min(1) }) }),
   generateJobRoadmapHandler
+);
+
+jobsRouter.post(
+  '/:id/apply',
+  validateRequest({
+    params: z.object({ id: z.string().min(1) }),
+    body: z.object({
+      resumeId: z.string().min(1).optional(),
+      coverLetter: z.string().max(6000).optional(),
+      notes: z.string().max(2000).optional(),
+    }),
+  }),
+  easyApplyHandler
 );
