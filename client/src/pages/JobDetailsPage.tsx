@@ -9,6 +9,8 @@ import {
   CalendarCheck,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   ExternalLink,
   Lightbulb,
@@ -33,6 +35,7 @@ export function JobDetailsPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [applySuccess, setApplySuccess] = useState<string | null>(null);
   const [showEasyApply, setShowEasyApply] = useState(false);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const { data: job, isLoading, error } = useQuery({
@@ -532,10 +535,34 @@ export function JobDetailsPage() {
         <CardHeader>
           <CardTitle className="text-base">Job Description</CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className="whitespace-pre-line break-words [overflow-wrap:anywhere] text-sm leading-relaxed text-slate-300">
+        <CardContent className="space-y-3">
+          <p
+            className={`whitespace-pre-line break-words [overflow-wrap:anywhere] text-sm leading-relaxed text-slate-300 ${
+              isDescriptionExpanded ? '' : 'line-clamp-3'
+            }`}
+          >
             {job.description}
           </p>
+          {(job.description.length > 180 || job.description.split('\n').length > 3) && (
+            <button
+              type="button"
+              onClick={() => setIsDescriptionExpanded((prev) => !prev)}
+              aria-expanded={isDescriptionExpanded}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
+            >
+              {isDescriptionExpanded ? (
+                <>
+                  Show less
+                  <ChevronUp className="h-3.5 w-3.5" />
+                </>
+              ) : (
+                <>
+                  Read more
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </>
+              )}
+            </button>
+          )}
         </CardContent>
       </Card>
 

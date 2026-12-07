@@ -7,6 +7,8 @@ import {
   Briefcase,
   Building2,
   Check,
+  ChevronDown,
+  ChevronUp,
   ExternalLink,
   FileText,
   Loader2,
@@ -39,6 +41,7 @@ export function FindJobsPage() {
   const [appliedLocation, setAppliedLocation] = useState('');
   const [page, setPage] = useState(1);
   const [trackedJobIds, setTrackedJobIds] = useState<Record<string, boolean>>({});
+  const [expandedDescIds, setExpandedDescIds] = useState<Record<string, boolean>>({});
   const [applyingJob, setApplyingJob] = useState<JobsListResponse['jobs'][number] | null>(null);
   const [syncNotice, setSyncNotice] = useState<{
     type: 'success' | 'error';
@@ -553,28 +556,60 @@ export function FindJobsPage() {
                   </CardHeader>
 
                   <CardContent className="pt-0 space-y-3">
-                    <p className="text-sm text-slate-300 line-clamp-2 break-words [overflow-wrap:anywhere] leading-relaxed">
-                      {job.description}
-                    </p>
+                    {expandedDescIds[job.id] && (
+                      <p className="text-sm text-slate-300 whitespace-pre-line break-words [overflow-wrap:anywhere] leading-relaxed">
+                        {job.description}
+                      </p>
+                    )}
 
-                    {(job.matchedSkills?.length || job.requiredSkills.length > 0) && (
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {job.matchedSkills?.slice(0, 5).map((skill) => (
-                          <Badge key={`matched-${skill}`} variant="emerald">
-                            <Check className="h-3 w-3 mr-1" />
-                            {skill}
-                          </Badge>
-                        ))}
-                        {job.requiredSkills
-                          .filter((skill) => !matchedSet.has(skill.toLowerCase()))
-                          .slice(0, 6)
-                          .map((skill) => (
-                            <Badge key={skill} variant="neutral">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {(job.matchedSkills?.length || job.requiredSkills.length > 0) ? (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {job.matchedSkills?.slice(0, 5).map((skill) => (
+                            <Badge key={`matched-${skill}`} variant="emerald">
+                              <Check className="h-3 w-3 mr-1" />
                               {skill}
                             </Badge>
                           ))}
-                      </div>
-                    )}
+                          {job.requiredSkills
+                            .filter((skill) => !matchedSet.has(skill.toLowerCase()))
+                            .slice(0, 6)
+                            .map((skill) => (
+                              <Badge key={skill} variant="neutral">
+                                {skill}
+                              </Badge>
+                            ))}
+                        </div>
+                      ) : (
+                        <span />
+                      )}
+
+                      {job.description && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedDescIds((prev) => ({
+                              ...prev,
+                              [job.id]: !prev[job.id],
+                            }))
+                          }
+                          aria-expanded={Boolean(expandedDescIds[job.id])}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors cursor-pointer shrink-0"
+                        >
+                          {expandedDescIds[job.id] ? (
+                            <>
+                              Show less
+                              <ChevronUp className="h-3.5 w-3.5" />
+                            </>
+                          ) : (
+                            <>
+                              Read more
+                              <ChevronDown className="h-3.5 w-3.5" />
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
               );
