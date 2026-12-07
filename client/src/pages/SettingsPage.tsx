@@ -1,17 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Moon, Sun } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTheme } from '@/context/ThemeContext';
 import { api, getErrorMessage } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import type { ProfileResponse } from '@/types';
 
 export function SettingsPage() {
   const queryClient = useQueryClient();
+  const { theme, setTheme } = useTheme();
 
   const { data, isLoading } = useQuery({
     queryKey: ['profile'],
@@ -112,9 +114,40 @@ export function SettingsPage() {
       <div>
         <h1 className="text-2xl font-semibold text-white">Settings</h1>
         <p className="text-sm text-slate-400">
-          Control automated email alerts, match thresholds, and account security.
+          Control theme appearance, automated email alerts, match thresholds, and account security.
         </p>
       </div>
+
+      <Card>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
+          <div>
+            <CardTitle>Appearance (Day / Night Theme)</CardTitle>
+            <CardDescription>
+              Switch anytime between clean Day (Light) mode and Obsidian Night (Dark) mode.
+            </CardDescription>
+          </div>
+          <div className="flex items-center gap-2 rounded-xl border border-white/[0.1] bg-[#0E1117] p-1">
+            <Button
+              type="button"
+              size="sm"
+              variant={theme === 'light' ? 'primary' : 'ghost'}
+              onClick={() => setTheme('light')}
+            >
+              <Sun className="h-4 w-4" />
+              Day Mode
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={theme === 'dark' ? 'primary' : 'ghost'}
+              onClick={() => setTheme('dark')}
+            >
+              <Moon className="h-4 w-4" />
+              Night Mode
+            </Button>
+          </div>
+        </CardHeader>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

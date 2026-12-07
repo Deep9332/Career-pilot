@@ -13,9 +13,11 @@ import {
   Mail,
   Menu,
   MessageSquareCode,
+  Moon,
   Search,
   Settings,
   ShieldCheck,
+  Sun,
   User,
   X,
   Zap,
@@ -23,6 +25,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
 import { cn } from '@/lib/utils';
 
 const userNavItems = [
@@ -70,6 +73,7 @@ const routeTitles: Record<string, string> = {
 
 export function AppShell() {
   const { user, isAdmin, isRecruiter, signOut } = useAuth();
+  const { isLight, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -98,7 +102,7 @@ export function AppShell() {
       />
     ) : (
       <span
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white theme-keep-white"
         style={{ background: 'linear-gradient(135deg,#2563EB,#0EA5E9)' }}
       >
         {initials}
@@ -111,13 +115,13 @@ export function AppShell() {
   }
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between" style={{ background: 'linear-gradient(180deg,#0E1117 0%,#090B10 100%)' }}>
+    <div className="flex h-full flex-col justify-between bg-[#0E1117]">
       {/* Logo */}
       <div>
         <div className="flex items-center justify-between px-5 h-16 border-b border-white/[0.07]">
           <div className="flex items-center gap-3">
             <span
-              className="flex h-9 w-9 items-center justify-center rounded-xl"
+              className="flex h-9 w-9 items-center justify-center rounded-xl theme-keep-white"
               style={{ background: 'linear-gradient(135deg,#2563EB,#0EA5E9)', boxShadow: '0 4px 14px rgba(37,99,235,0.35)' }}
             >
               <Compass className="h-4.5 w-4.5 text-white" />
@@ -208,7 +212,7 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-screen flex overflow-x-hidden" style={{ background: '#090B10' }}>
+    <div className="min-h-screen flex overflow-x-hidden bg-[#090B10]">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 border-r border-white/[0.06]">
         <div className="sticky top-0 h-screen overflow-y-auto">{navContent}</div>
@@ -246,7 +250,28 @@ export function AppShell() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={toggleTheme}
+              aria-label={isLight ? 'Switch to Night Mode' : 'Switch to Day Mode'}
+              title={isLight ? 'Switch to Night Mode' : 'Switch to Day Mode'}
+              className="gap-1.5 px-2.5"
+            >
+              {isLight ? (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-blue-600" />
+                  <span className="hidden sm:inline">Night</span>
+                </>
+              ) : (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-amber-400" />
+                  <span className="hidden sm:inline">Day</span>
+                </>
+              )}
+            </Button>
             <Badge variant={isAdmin ? 'violet' : 'neutral'}>{user?.role}</Badge>
             {avatarNode}
           </div>

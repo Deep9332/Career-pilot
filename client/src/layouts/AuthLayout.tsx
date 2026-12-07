@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Briefcase, Compass, MailCheck, Sparkles, TrendingUp } from 'lucide-react';
+import { Briefcase, Compass, MailCheck, Moon, Sparkles, Sun, TrendingUp } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 
 interface AuthLayoutProps {
   title: string;
@@ -15,11 +16,30 @@ const featureBadges = [
 ];
 
 export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
+  const { isLight, toggleTheme } = useTheme();
+
   return (
-    <div
-      className="min-h-screen flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #090B10 0%, #0E1117 100%)' }}
-    >
+    <div className="min-h-screen flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden bg-[#090B10]">
+      <div className="absolute right-4 top-4 z-20">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isLight ? 'Switch to Night Mode' : 'Switch to Day Mode'}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#131722] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-blue-500/40 transition-colors cursor-pointer"
+        >
+          {isLight ? (
+            <>
+              <Moon className="h-3.5 w-3.5 text-blue-600" />
+              <span>Night</span>
+            </>
+          ) : (
+            <>
+              <Sun className="h-3.5 w-3.5 text-amber-400" />
+              <span>Day</span>
+            </>
+          )}
+        </button>
+      </div>
       {/* Ambient background glow */}
       <div
         aria-hidden="true"
@@ -47,7 +67,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
       <div className="relative z-10 flex flex-col items-center text-center mb-6">
         <div className="flex items-center gap-3">
           <span
-            className="flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-lg"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-lg theme-keep-white"
             style={{
               background: 'linear-gradient(135deg,#2563EB,#0EA5E9)',
               boxShadow: '0 8px 24px rgba(37,99,235,0.35)',
@@ -65,12 +85,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
       {/* Centered Auth Card */}
       <div className="relative z-10 w-full max-w-md my-auto">
         <div
-          className="rounded-3xl p-7 sm:p-8 border border-white/[0.08] shadow-[0_20px_60px_rgba(0,0,0,0.55)]"
-          style={{
-            background: 'rgba(19, 23, 34, 0.85)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-          }}
+          className="rounded-3xl p-7 sm:p-8 border border-white/[0.08] bg-[#131722] shadow-[0_20px_60px_rgba(0,0,0,0.55)]"
         >
           <div className="mb-6 text-center">
             <h1 className="text-2xl font-bold tracking-tight text-white">{title}</h1>
