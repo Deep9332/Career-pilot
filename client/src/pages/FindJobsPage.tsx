@@ -553,7 +553,7 @@ export function FindJobsPage() {
                   </CardHeader>
 
                   <CardContent className="pt-0 space-y-3">
-                    <p className="text-sm text-slate-300 line-clamp-2 leading-relaxed">
+                    <p className="text-sm text-slate-300 line-clamp-2 break-words [overflow-wrap:anywhere] leading-relaxed">
                       {job.description}
                     </p>
 

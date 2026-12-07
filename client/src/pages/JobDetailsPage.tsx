@@ -533,7 +533,7 @@ export function JobDetailsPage() {
           <CardTitle className="text-base">Job Description</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-slate-300">
+          <p className="whitespace-pre-line break-words [overflow-wrap:anywhere] text-sm leading-relaxed text-slate-300">
             {job.description}
           </p>
         </CardContent>

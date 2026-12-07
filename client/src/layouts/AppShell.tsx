@@ -208,7 +208,7 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-screen flex" style={{ background: '#090B10' }}>
+    <div className="min-h-screen flex overflow-x-hidden" style={{ background: '#090B10' }}>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 border-r border-white/[0.06]">
         <div className="sticky top-0 h-screen overflow-y-auto">{navContent}</div>
@@ -253,8 +253,8 @@ export function AppShell() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-4 sm:p-8">
-          <div className="mx-auto max-w-6xl animate-fadeInUp">
+        <main className="flex-1 min-w-0 p-4 sm:p-8">
+          <div className="mx-auto w-full max-w-6xl min-w-0 animate-fadeInUp">
             <Outlet />
           </div>
         </main>

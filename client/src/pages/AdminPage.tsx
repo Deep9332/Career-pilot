@@ -664,12 +664,12 @@ export function AdminPage() {
                 emailDesk.emails.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-2xl border border-white/[0.08] bg-[#181D2A] p-4 space-y-3"
+                    className="rounded-2xl border border-white/[0.08] bg-[#181D2A] p-4 space-y-3 min-w-0 overflow-hidden"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <p className="font-medium text-white">{item.subject}</p>
-                        <p className="text-xs text-slate-400">
+                    <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-white break-words [overflow-wrap:anywhere]">{item.subject}</p>
+                        <p className="text-xs text-slate-400 break-words [overflow-wrap:anywhere]">
                           From: {item.senderName ? `${item.senderName} <${item.senderEmail}>` : item.senderEmail} → {item.recipientEmail} ·{' '}
                           {new Date(item.createdAt).toLocaleString()}
                         </p>
@@ -700,7 +700,7 @@ export function AdminPage() {
                       </div>
                     </div>
 
-                    <p className="text-sm text-slate-200 whitespace-pre-wrap rounded-xl bg-[#0E1117] p-3.5 border border-white/[0.08]">
+                    <p className="text-sm text-slate-200 whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-h-64 overflow-y-auto rounded-xl bg-[#0E1117] p-3.5 border border-white/[0.08]">
                       {item.body}
                     </p>
 
@@ -715,7 +715,7 @@ export function AdminPage() {
                         <p className="text-xs font-semibold text-emerald-400">
                           Sent Reply ({item.repliedBy === 'AUTO_AI' ? 'Auto AI' : item.repliedBy || 'Admin'})
                         </p>
-                        <p className="text-sm text-slate-200 whitespace-pre-wrap">
+                        <p className="text-sm text-slate-200 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                           {item.replyBody}
                         </p>
                       </div>

@@ -125,7 +125,7 @@ export function InboxPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-1 h-fit">
+        <Card className="lg:col-span-1 min-w-0 h-fit">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Mail className="h-4 w-4 text-blue-400" />
@@ -176,7 +176,7 @@ export function InboxPage() {
                   placeholder="Write the incoming email message..."
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  className="w-full rounded-md border border-white/[0.08] px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                  className="w-full rounded-xl border border-white/[0.12] bg-[#0E1117] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 />
               </div>
               <Button type="submit" className="w-full" disabled={receiveMutation.isPending}>
@@ -196,7 +196,7 @@ export function InboxPage() {
           </CardContent>
         </Card>
 
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 min-w-0 space-y-4">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -217,12 +217,12 @@ export function InboxPage() {
                 emails.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-2xl border border-white/[0.08] bg-[#181D2A] p-5 space-y-3 shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
+                    className="rounded-2xl border border-white/[0.08] bg-[#181D2A] p-5 space-y-3 shadow-[0_4px_20px_rgba(0,0,0,0.2)] min-w-0 overflow-hidden"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <p className="font-semibold text-white">{item.subject}</p>
-                        <p className="text-xs text-slate-400 mt-0.5">
+                    <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-white break-words [overflow-wrap:anywhere]">{item.subject}</p>
+                        <p className="text-xs text-slate-400 mt-0.5 break-words [overflow-wrap:anywhere]">
                           From: {item.senderName ? `${item.senderName} <${item.senderEmail}>` : item.senderEmail} ·{' '}
                           {new Date(item.createdAt).toLocaleString()}
                         </p>
@@ -262,7 +262,7 @@ export function InboxPage() {
                       </div>
                     </div>
 
-                    <p className="text-sm text-slate-200 whitespace-pre-wrap rounded-xl bg-[#0E1117] p-3.5 border border-white/[0.08] leading-relaxed">
+                    <p className="text-sm text-slate-200 whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-h-64 overflow-y-auto rounded-xl bg-[#0E1117] p-3.5 border border-white/[0.08] leading-relaxed">
                       {item.body}
                     </p>
 
@@ -283,7 +283,7 @@ export function InboxPage() {
                             Subject: {item.replySubject}
                           </p>
                         )}
-                        <p className="text-sm text-slate-200 whitespace-pre-wrap">
+                        <p className="text-sm text-slate-200 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                           {item.replyBody}
                         </p>
                       </div>
