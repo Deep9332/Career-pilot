@@ -134,10 +134,10 @@ body {
 }
 
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
-.animate-fadeInUp { animation: fadeInUp 0.35s ease both; }
+.animate-fadeInUp { animation: fadeInUp 0.25s ease-out; }
 
 @keyframes pulseGlow {
   0%, 100% { box-shadow: 0 0 8px var(--brand-glow); }

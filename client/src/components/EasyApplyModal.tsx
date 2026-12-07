@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -121,7 +122,7 @@ export function EasyApplyModal({ job, onClose, onSuccess }: EasyApplyModalProps)
         ? 'Fix 1–2 Gaps Before Final Submit'
         : 'Stretch Role — Use Referral DM';
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
       <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto border-white/[0.12] bg-[#131722] shadow-2xl">
         <CardHeader className="flex flex-row items-start justify-between border-b border-white/[0.08] pb-4">
@@ -331,6 +332,7 @@ export function EasyApplyModal({ job, onClose, onSuccess }: EasyApplyModalProps)
           )}
         </CardContent>
       </Card>
-    </div>
+    </div>,
+    document.body
   );
 }
